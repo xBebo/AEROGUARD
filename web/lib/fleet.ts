@@ -169,6 +169,8 @@ export function endpointOutcome(engine: Engine): Outcome {
 }
 
 export const cycles1 = (value: number) => value.toFixed(1);
+/** Signed error in cycles with a typographic minus, e.g. "+53.1", "−0.2", "0.0". */
+export const signedCycles = (error: number) => `${error > 0 ? "+" : error < 0 ? "−" : ""}${cycles1(Math.abs(error))}`;
 export const modelLabel = (key: ModelKey) => MODELS.find((m) => m.key === key)?.label ?? key;
 
 /** Prediction minus actual, in plain words. */

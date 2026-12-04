@@ -49,11 +49,14 @@ export function Aeroguard() {
       <header className="masthead">
         <a className="wordmark" href="#main">
           <span className="wordmark-name">AEROGUARD</span>
-          <span className="wordmark-sub">Remaining useful life · FD001</span>
+          <span className="wordmark-sub">Remaining-life test cell · FD001</span>
         </a>
+        <p className="live-note">
+          <span aria-hidden="true" className="live-dot" />
+          Recorded simulation · not live equipment
+        </p>
         <nav aria-label="Sections">
-          <a href="#main">Explorer</a>
-          <a href="#fleet">Fleet results</a>
+          <a href="#fleet">Fleet evidence</a>
           <MethodDialog cvTerms={status.kind === "ready" ? (status.data.cv[0]?.expandedTerms ?? null) : null} />
         </nav>
       </header>
@@ -73,7 +76,7 @@ export function Aeroguard() {
             </p>
             <button
               type="button"
-              className="btn btn-primary"
+              className="btn is-primary"
               onClick={() => {
                 setStatus({ kind: "loading" });
                 setAttempt((n) => n + 1);
@@ -87,7 +90,7 @@ export function Aeroguard() {
       <footer className="colophon">
         <p>
           AEROGUARD · Modern Regression project. Data: NASA C-MAPSS FD001 recorded simulations. All model estimates come from R; this page only
-          displays them. Engine drawing illustrative.
+          displays them. Engine drawing: original illustration. Not affiliated with or endorsed by NASA.
         </p>
       </footer>
     </>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { MODELS, SENSORS, cycles1, type Engine, type SensorKey } from "@/lib/fleet";
+import { MODELS, SENSORS, type Engine, type SensorKey } from "@/lib/fleet";
 
 const VW = 1000;
 const VH = 300;
@@ -34,33 +34,38 @@ export function SensorTrace({ engine, cycleIndex, sensor }: Props) {
   const record = engine.cycles[cycleIndex]!;
 
   return (
-    <div className="trace">
-      <p className="trace-readout" aria-live="off">
-        <span className="trace-readout-label">{label} at cycle {record.cycle}</span>
-        <span className="trace-readout-value">{current.toFixed(2)}</span>
-      </p>
-      <p className="trace-range">
-        Observed so far ({observed.length} of {n} cycles): {seenMin.toFixed(2)} to {seenMax.toFixed(2)}. Raw sensor value; units not stated in the dataset readme.
-      </p>
+    <section className="trace" aria-labelledby="trace-title">
+      <div className="trace-head">
+        <h2 id="trace-title" className="kicker">Instrument trace</h2>
+        <p className="trace-readout">
+          <span className="trace-readout-label">
+            {label} <span className="trace-at">at cycle <span className="num cycle-now">{record.cycle}</span></span>
+          </span>
+          <span className="trace-readout-value num" key={sensor}>{current.toFixed(2)}</span>
+        </p>
+      </div>
       <div className="trace-plot">
-        <span className="trace-y trace-y-top">{scale.hi.toFixed(2)}</span>
-        <span className="trace-y trace-y-bottom">{scale.lo.toFixed(2)}</span>
+        <span className="trace-y trace-y-top num">{scale.hi.toFixed(2)}</span>
+        <span className="trace-y trace-y-bottom num">{scale.lo.toFixed(2)}</span>
         <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="none" aria-hidden="true">
           {[0.25, 0.5, 0.75].map((t) => (
             <line key={t} className="trace-grid" x1={0} x2={VW} y1={VH * t} y2={VH * t} vectorEffect="non-scaling-stroke" />
           ))}
           <line className="trace-cursor" x1={x(cycleIndex)} x2={x(cycleIndex)} y1={0} y2={VH} vectorEffect="non-scaling-stroke" />
-          <path className="trace-line" d={path} vectorEffect="non-scaling-stroke" />
+          <path className="trace-line" key={sensor} d={path} vectorEffect="non-scaling-stroke" />
         </svg>
         <span className="trace-dot" style={{ left: `${(x(cycleIndex) / VW) * 100}%`, top: `${(y(current) / VH) * 100}%` }} />
       </div>
       <div className="trace-x" aria-hidden="true">
         <span>Cycle 1</span>
-        <span>Recorded cycle</span>
+        <span>Observed so far: {seenMin.toFixed(2)} to {seenMax.toFixed(2)} · raw value, units not stated in the readme</span>
         <span>{n}</span>
       </div>
+      <p className="sr-only">
+        Observed so far ({observed.length} of {n} cycles): {seenMin.toFixed(2)} to {seenMax.toFixed(2)}. Raw sensor value; units not stated in the dataset readme.
+      </p>
       <details className="values" onToggle={(e) => setTableOpen(e.currentTarget.open)}>
-        <summary>Show observed values as a table ({observed.length} cycles)</summary>
+        <summary>Observed values as a table ({observed.length} cycles)</summary>
         {tableOpen && (
           <div className="values-scroll">
             <table>
@@ -77,7 +82,7 @@ export function SensorTrace({ engine, cycleIndex, sensor }: Props) {
                   <tr key={c.cycle}>
                     <th scope="row">{c.cycle}</th>
                     <td>{c.sensors[sensor].toFixed(2)}</td>
-                    {MODELS.map((m) => <td key={m.key}>{cycles1(c.predictions[m.key])}</td>)}
+                    {MODELS.map((m) => <td key={m.key}>{c.predictions[m.key].toFixed(2)}</td>)}
                   </tr>
                 ))}
               </tbody>
@@ -85,6 +90,6 @@ export function SensorTrace({ engine, cycleIndex, sensor }: Props) {
           </div>
         )}
       </details>
-    </div>
+    </section>
   );
 }

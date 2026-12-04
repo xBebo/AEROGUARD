@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
-  MODELS, cycles1, describeClosest, describeError, endpointOutcome, sensorVerdict, type Engine,
+  MODELS, cycles1, describeError, endpointOutcome, modelLabel, sensorVerdict, signedCycles, type Engine, type Outcome,
 } from "@/lib/fleet";
 
 interface Props {
@@ -8,13 +8,59 @@ interface Props {
   cycleIndex: number;
   revealed: boolean;
   onReveal: () => void;
+  onEnd: () => void;
   onFleet: () => void;
 }
 
-export function ModelScale({ engine, cycleIndex, revealed, onReveal, onFleet }: Props) {
+function Verdict({ engine, outcome, cycle }: { engine: Engine; outcome: Outcome; cycle: number }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    // The reveal button is replaced by this verdict: move focus here and keep it in view.
+    ref.current?.focus({ preventScroll: true });
+    ref.current?.closest(".verdict")?.scrollIntoView({ block: "nearest" });
+  }, []);
+
+  const errors = outcome.closest.map((k) => outcome.errors[k]);
+  const first = errors[0]!;
+  const sameError = errors.every((e) => e === first);
+  const tie = outcome.closest.length > 1;
+  const single = tie ? null : outcome.closest[0]!;
+  const allZero = MODELS.every((m) => engine.cycles[engine.cycles.length - 1]!.predictions[m.key] === 0);
+
+  return (
+    <div className={`verdict${single ? ` model-${single}` : " is-tie"}`}>
+      <h2 className="verdict-actual" ref={ref} tabIndex={-1}>
+        <span className="kicker">Actual remaining life</span>
+        <span className="verdict-number num">{outcome.actual}</span>
+        <span className="verdict-unit">cycles after cycle {cycle}</span>
+      </h2>
+      <div className="verdict-closest">
+        <p className="kicker">{tie ? (outcome.closest.length === MODELS.length ? "Three-way tie" : "Two-way tie") : "Closest estimate"}</p>
+        <p className="verdict-model">
+          {outcome.closest.map((k) => (
+            <span key={k} className={`verdict-name model-${k}`}>
+              <span className={`mark mark-${k}`} aria-hidden="true" />
+              {modelLabel(k)}
+            </span>
+          ))}
+        </p>
+        <p className="verdict-error">
+          <span className="num">{sameError ? signedCycles(first) : `±${cycles1(Math.abs(first))}`}</span>
+          <span className="verdict-error-unit">cycles</span>
+        </p>
+        <p className="verdict-words">
+          {sameError ? describeError(first) : `${cycles1(Math.abs(first))} cycles off, in opposite directions`}
+          {allZero && ". Every model was bounded at zero"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export function ModelScale({ engine, cycleIndex, revealed, onReveal, onEnd, onFleet }: Props) {
   const record = engine.cycles[cycleIndex]!;
-  const last = engine.cycles.length - 1;
-  const atEnd = cycleIndex === last;
+  const n = engine.cycles.length;
+  const atEnd = cycleIndex === n - 1;
   // Truth exists only at the official endpoint; never derived for earlier cycles.
   const outcome = atEnd && revealed ? endpointOutcome(engine) : null;
 
@@ -26,88 +72,96 @@ export function ModelScale({ engine, cycleIndex, revealed, onReveal, onFleet }: 
     return { max, ticks: Array.from({ length: max / step + 1 }, (_, i) => i * step) };
   }, [engine]);
   const pct = (v: number) => `${(v / max) * 100}%`;
+  const verdict = outcome ? sensorVerdict(outcome) : null;
 
   return (
-    <section className="estimates" aria-labelledby="estimates-title">
-      <div className="panel-head">
-        <h2 id="estimates-title">Estimated remaining life</h2>
-        <p>At cycle {record.cycle}, in remaining operating cycles. Point estimates, not failure probabilities.</p>
-      </div>
+    <section className={`board${outcome ? " is-revealed" : ""}`} aria-labelledby={outcome ? undefined : "board-title"} aria-label={outcome ? `Engine ${engine.id} result` : undefined}>
+      {outcome ? (
+        <Verdict key={`verdict-${engine.id}`} engine={engine} outcome={outcome} cycle={record.cycle} />
+      ) : (
+        <header className="board-head">
+          <p className="kicker">Remaining-life estimates · Engine {engine.id}</p>
+          <h2 id="board-title">How many cycles did Engine {engine.id} have left?</h2>
+          <p className="board-sub">
+            Three R regression estimates at cycle <span className="num cycle-now">{record.cycle}</span> of {n}. Point estimates, not probabilities.
+          </p>
+        </header>
+      )}
 
-      <div className="scale" role="group" aria-label={`Model estimates at cycle ${record.cycle}`}>
-        <div className="scale-row scale-axis" aria-hidden="true">
-          <span />
-          <div className="scale-track">
-            {ticks.map((t) => (
-              <span key={t} className="scale-tick" style={{ left: pct(t) }}>{t}</span>
-            ))}
-            {outcome && (
-              <span className="truth-label" style={{ left: pct(outcome.actual) }}>Actual {outcome.actual}</span>
-            )}
-          </div>
-          <span />
-        </div>
+      <ul className="estimates" key={`estimates-${engine.id}`} aria-label={`Model estimates at cycle ${record.cycle}`}>
         {MODELS.map((m) => {
           const value = record.predictions[m.key];
           const error = outcome?.errors[m.key];
           const closest = outcome?.closest.includes(m.key);
           return (
-            <div key={m.key} className={`scale-row model-${m.key}${closest ? " is-closest" : ""}`}>
-              <div className="scale-label">
+            <li key={m.key} className={`est model-${m.key}${closest ? " is-closest" : ""}`}>
+              <div className="est-head">
                 <span className={`mark mark-${m.key}`} aria-hidden="true" />
-                <span>
+                <span className="est-name">
                   <strong>{m.label}</strong>
                   <small>{m.formula}</small>
                 </span>
+                {closest && <span className="closest-chip">Closest</span>}
+                <span className="est-value">
+                  <span className="num">{cycles1(value)}</span>
+                  <small>cycles</small>
+                </span>
               </div>
-              <div className="scale-track" aria-hidden="true">
-                <span className="scale-rail" />
+              <div className="est-track" aria-hidden="true">
+                <span className="est-rail" />
                 {outcome && error !== undefined && (
                   <>
-                    <span className="scale-error" style={{ left: pct(Math.min(value, outcome.actual)), width: pct(Math.abs(error)) }} />
-                    <span className="scale-truth" style={{ left: pct(outcome.actual) }} />
+                    <span
+                      className={`est-error ${error >= 0 ? "is-over" : "is-under"}`}
+                      style={{ left: pct(Math.min(value, outcome.actual)), width: pct(Math.abs(error)) }}
+                    />
+                    <span className="est-truth" style={{ left: pct(outcome.actual) }} />
                   </>
                 )}
                 <span className={`dot dot-${m.key}`} style={{ left: pct(value) }} />
               </div>
-              <div className="scale-value">
-                <span className="num">{cycles1(value)}</span> <span className="unit">cycles</span>
-                {error !== undefined && (
-                  <small className="scale-verdict">
-                    {closest && <span className="closest-tag">Closest</span>} {describeError(error)}
-                  </small>
-                )}
-              </div>
-            </div>
+              {error !== undefined && (
+                <p className="est-miss">
+                  <span className="num">{signedCycles(error)}</span> {describeError(error)}
+                </p>
+              )}
+            </li>
           );
         })}
-      </div>
+        <li className="est-axis" aria-hidden="true">
+          {ticks.map((t) => (
+            <span key={t} className="tick" style={{ left: pct(t) }}>{t}</span>
+          ))}
+          {outcome && <span className="axis-truth" style={{ left: pct(outcome.actual) }}>Actual {outcome.actual}</span>}
+        </li>
+      </ul>
 
-      <div className="reveal" aria-live="polite">
-        {!outcome ? (
+      <div className="board-foot">
+        {outcome && verdict ? (
           <>
-            <button type="button" className="btn btn-reveal" disabled={!atEnd} onClick={onReveal} aria-describedby="reveal-hint">
-              Reveal actual RUL
+            <p className="sensor-answer">
+              Did adding sensors help Engine {engine.id}? <strong>{verdict.answer}.</strong> {verdict.detail}
+            </p>
+            <button type="button" className="btn btn-fleet" onClick={onFleet}>
+              How did the models do across all engines? <span aria-hidden="true">↓</span>
+            </button>
+          </>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={`btn btn-reveal${atEnd ? " is-primary" : ""}`}
+              onClick={atEnd ? onReveal : onEnd}
+              aria-describedby="reveal-hint"
+            >
+              {atEnd ? "Reveal actual remaining life" : `Go to final cycle ${n}`}
             </button>
             <p id="reveal-hint" className="hint">
               {atEnd
-                ? `Cycle ${record.cycle} is the last recorded cycle. The official remaining life is known here.`
-                : `Available at the final observed cycle (${last + 1}). The official RUL is published only for that cycle.`}
+                ? `Cycle ${n} is the last recorded cycle, the only one with an official answer.`
+                : `The official answer exists only for the last recorded cycle (${n}).`}
             </p>
           </>
-        ) : (
-          <div className="outcome">
-            <p className="outcome-truth">
-              Engine {engine.id} actually had <strong className="num">{outcome.actual}</strong> cycles left after cycle {record.cycle}.
-            </p>
-            <p className="outcome-closest">{describeClosest(outcome)}.</p>
-            <p className="outcome-question">
-              Did adding sensors help this engine? <strong>{sensorVerdict(outcome).answer}.</strong> {sensorVerdict(outcome).detail}
-            </p>
-            <button type="button" className="btn btn-fleet" onClick={onFleet}>
-              How did the models perform across all engines? <span aria-hidden="true">↓</span>
-            </button>
-          </div>
         )}
       </div>
     </section>

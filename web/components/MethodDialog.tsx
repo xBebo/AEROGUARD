@@ -3,6 +3,9 @@ import { useRef } from "react";
 export function MethodDialog({ cvTerms }: { cvTerms: string | null }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const sameEverywhere = cvTerms && !cvTerms.includes("|");
+  const added = sameEverywhere
+    ? cvTerms.split("+").map((t) => t.trim().replace(/^sensor_/, "Sensor ")).filter((t) => t !== "Sensor 3")
+    : [];
 
   return (
     <>
@@ -28,7 +31,12 @@ export function MethodDialog({ cvTerms }: { cvTerms: string | null }) {
             <h3>Research question</h3>
             <p>
               Do sensor readings improve estimates of an engine’s remaining useful life (RUL) beyond what its age in operating cycles already
-              tells us? RUL is the number of further operating cycles before failure.
+              tells us?
+            </p>
+            <p>
+              <strong>Remaining useful life (RUL)</strong> is how many more operating cycles an engine ran before it failed. The dataset counts
+              time only in operating cycles, so every number here is in cycles. An estimate of 40 against an actual 30 means the model said 10 more cycles remained than
+              really did.
             </p>
           </section>
 
@@ -62,8 +70,9 @@ export function MethodDialog({ cvTerms }: { cvTerms: string | null }) {
               Cycles from the same engine are strongly related. If some of an engine’s cycles were used for fitting and others for checking,
               the model would partly be checked on an engine it had already seen, and its error would look too good. Five-fold CV therefore
               assigns <strong>whole training engines</strong> to folds (20 per fold) and scores one random pre-failure checkpoint per held-out
-              engine. Inside each fold, the expanded model’s two extra sensors were re-selected by forward selection.
-              {sameEverywhere && ` Every fold arrived at the same set: ${cvTerms.replace(/sensor_/g, "Sensor ")}.`}
+              engine. Inside each fold, the expanded model started from <strong>cycle + Sensor 3</strong> (the Age + Sensor 3 model) and
+              forward selection, using only that fold’s training engines, added two more sensors.
+              {sameEverywhere && ` Every fold added the same two: ${added.join(" and ")}.`}
             </p>
           </section>
 
@@ -90,7 +99,8 @@ export function MethodDialog({ cvTerms }: { cvTerms: string | null }) {
               The dataset readme names the columns only “sensor measurement 1–21”. The bundled paper (Saxena et al., 2008, Table 2) lists 21
               outputs. <em>If</em> the columns follow that table’s order, Sensor 3 is T30 (total temperature at HPC outlet), Sensor 4 is T50
               (total temperature at LPT outlet), and Sensor 11 is Ps30 (static pressure at HPC outlet). The readme does not confirm that
-              mapping, so the app keeps the sensor numbers, shows no units, and treats the tag positions on the drawing as illustrative.
+              mapping, so the app keeps the sensor numbers and shows no units. The probes on the drawing sit at the stations that table
+              names, under the same assumption. The drawing itself is an original illustration, not a model of the simulated engine.
             </p>
           </section>
 
@@ -98,7 +108,8 @@ export function MethodDialog({ cvTerms }: { cvTerms: string | null }) {
             <h3>What this does not show</h3>
             <p>
               The app shows no confidence intervals, failure probabilities, safety thresholds or maintenance advice, because none were
-              estimated. The engine drawing is illustrative.
+              estimated. Every engine here is a recorded simulation replayed from a file; nothing is connected to live equipment. The
+              project uses NASA’s public C-MAPSS data and is not affiliated with or endorsed by NASA.
             </p>
           </section>
         </div>

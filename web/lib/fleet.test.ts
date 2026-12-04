@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
-  DataError, closestCounts, describeClosest, describeError, endpointOutcome, parseCycles, parseScores, sensorVerdict,
+  DataError, closestCounts, describeClosest, describeError, endpointOutcome, parseCycles, parseScores, sensorVerdict, signedCycles,
 } from "./fleet.ts";
 
 const exportFile = (name: string) => readFileSync(new URL(`../../explorer_data/${name}`, import.meta.url), "utf8");
@@ -28,6 +28,8 @@ test("Engine 1: 31 cycles, 112 cycles remaining, baseline closest", () => {
 });
 
 test("Engine 3 underestimate, Engine 49 three-way tie at the zero floor", () => {
+  assert.equal(engine(3).actualRul, 69);
+  assert.equal(engine(3).cycles.at(-1)?.predictions.expanded.toFixed(2), "68.83");
   const e3 = endpointOutcome(engine(3));
   assert.deepEqual(e3.closest, ["expanded"]);
   assert.equal(describeError(e3.errors.expanded), "underestimated by 0.2 cycles");
@@ -41,6 +43,14 @@ test("error wording handles exact and tiny errors", () => {
   assert.equal(describeError(0), "matched exactly");
   assert.equal(describeError(-0.01), "underestimated by less than 0.1 cycles");
   assert.equal(describeError(12), "overestimated by 12.0 cycles");
+  assert.deepEqual([53.06, -0.17, 0, -21].map(signedCycles), ["+53.1", "−0.2", "0.0", "−21.0"]);
+});
+
+test("Engine 76: 10 cycles left, expanded closest near failure", () => {
+  const e76 = endpointOutcome(engine(76));
+  assert.equal(e76.actual, 10);
+  assert.deepEqual(e76.closest, ["expanded"]);
+  assert.equal(sensorVerdict(e76).answer, "Yes");
 });
 
 test("closest-model counts and the RUL <= 50 cohort size", () => {
