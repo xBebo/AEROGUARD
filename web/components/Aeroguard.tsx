@@ -48,8 +48,8 @@ export function Aeroguard() {
     <>
       <header className="masthead">
         <a className="wordmark" href="#main">
-          <span className="wordmark-name">AEROGUARD</span>
-          <span className="wordmark-sub">Remaining useful life · FD001</span>
+          <svg className="brand-symbol" viewBox="0 0 32 32" aria-hidden="true">{[0,60,120,180,240,300].map(angle => <path key={angle} transform={`rotate(${angle} 16 16)`} d="M15 13 9 2Q3 5 2 12l12 4Z"/>)}</svg><span className="wordmark-name">AEROGUARD</span>
+          <span className="wordmark-sub">Propulsion research</span>
         </a>
         <nav aria-label="Sections">
           <a href="#main">Explorer</a>
@@ -87,7 +87,7 @@ export function Aeroguard() {
       <footer className="colophon">
         <p>
           AEROGUARD · Modern Regression project. Data: NASA C-MAPSS FD001 recorded simulations. All model estimates come from R; this page only
-          displays them. Engine drawing illustrative.
+          displays them. Engine cutaway illustrative.
         </p>
       </footer>
     </>

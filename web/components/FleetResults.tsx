@@ -48,8 +48,8 @@ export function FleetResults({ engines, test, cv, headingRef }: Props) {
   return (
     <section id="fleet" className="fleet" aria-labelledby="fleet-title">
       <div className="fleet-head">
-        <p className="eyebrow">Fleet evidence</p>
-        <h2 id="fleet-title" ref={headingRef} tabIndex={-1}>How did the models perform across all engines?</h2>
+        <p className="eyebrow">Official test & validation</p>
+        <h2 id="fleet-title" ref={headingRef} tabIndex={-1}>Fleet performance.</h2>
       </div>
 
       <fieldset className="segmented cohort-pick">
@@ -127,7 +127,7 @@ export function FleetResults({ engines, test, cv, headingRef }: Props) {
         {!official && cvTerms && (
           <p>
             <strong>Model selection.</strong> In CV, the expanded model’s two extra sensors were re-chosen inside each fold.{" "}
-            {cvTerms.includes("|") ? `Folds chose: ${cvTerms}.` : `Every fold chose ${cvTerms.replace(/sensor_/g, "Sensor ")}.`}
+            {cvTerms.includes("|") ? `Folds chose: ${cvTerms}.` : `Every fold used ${cvTerms.replace(/sensor_/g, "Sensor ")}.`}
           </p>
         )}
       </div>

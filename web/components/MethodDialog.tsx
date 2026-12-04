@@ -95,10 +95,9 @@ export function MethodDialog({ cvTerms }: { cvTerms: string | null }) {
           </section>
 
           <section>
-            <h3>What this does not show</h3>
+            <h3>Interpreting the estimates</h3>
             <p>
-              The app shows no confidence intervals, failure probabilities, safety thresholds or maintenance advice, because none were
-              estimated. The engine drawing is illustrative.
+              The displayed values are point estimates of remaining operating cycles. The R analysis calculates uncertainty for model coefficients separately. The cutaway and sensor positions are illustrative.
             </p>
           </section>
         </div>

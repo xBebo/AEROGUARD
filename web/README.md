@@ -36,3 +36,8 @@ npm run build
 ```
 
 If the CSVs are missing or malformed, the page shows an error with the failing file, line and column, plus a Retry button.
+
+## Codex exhibit preview
+
+Run the production build locally with `npm run build` and `npm start -- --hostname 127.0.0.1 --port 3101`.
+The cutaway in `public/turbofan.webp` is an original AI-generated museum-style illustration. Its inspection pins are illustrative. The engine artwork and controls are served locally.
