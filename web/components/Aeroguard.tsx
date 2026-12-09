@@ -1,33 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DataError, parseCycles, parseScores, type Engine, type ScoreRow } from "@/lib/fleet";
+import Link from "next/link";
+import { loadFleetData as loadData, type FleetData } from "@/lib/load";
 import { Explorer } from "./Explorer";
 import { MethodDialog } from "./MethodDialog";
 
-interface Data {
-  engines: Engine[];
-  test: ScoreRow[];
-  cv: ScoreRow[];
-}
+type Data = FleetData;
 type Status = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: Data };
-
-async function fetchText(file: string) {
-  const response = await fetch(`/data/${file}`);
-  if (!response.ok) throw new DataError(`Could not load /data/${file} (HTTP ${response.status}).`);
-  return response.text();
-}
-
-async function loadData(): Promise<Data> {
-  const [cycles, test, cv] = await Promise.all(
-    ["fd001_test_cycles.csv", "fd001_test_scores.csv", "fd001_cv_scores.csv"].map(fetchText),
-  );
-  return {
-    engines: parseCycles(cycles!),
-    test: parseScores(test!, "fd001_test_scores.csv", ["all_test_endpoints", "actual_rul_50_or_less"]),
-    cv: parseScores(cv!, "fd001_cv_scores.csv", ["training_cv_pooled"]),
-  };
-}
 
 export function Aeroguard() {
   const [status, setStatus] = useState<Status>({ kind: "loading" });
@@ -54,6 +34,8 @@ export function Aeroguard() {
         <nav aria-label="Sections">
           <a href="#main">Explorer</a>
           <a href="#fleet">Fleet results</a>
+          <Link href="/dashboard">Dashboard</Link>
+          <Link href="/lab">3D lab</Link>
           <MethodDialog cvTerms={status.kind === "ready" ? (status.data.cv[0]?.expandedTerms ?? null) : null} />
         </nav>
       </header>
