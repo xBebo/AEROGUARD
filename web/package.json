@@ -12,7 +12,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --test lib/fleet.test.ts"
+    "test": "node --test lib/fleet.test.ts lib/dashboard.test.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
