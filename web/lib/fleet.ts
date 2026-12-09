@@ -186,6 +186,15 @@ export function describeClosest(outcome: Outcome): string {
   return `${names[0]} was closest`;
 }
 
+/** Which sensor verdict applies; the page maps the key to text in the chosen language. */
+export function verdictKey(outcome: Outcome): "same" | "yes" | "no" | "s3" | "exp" {
+  const [age, s3, expanded] = MODELS.map((m) => Math.abs(outcome.errors[m.key])) as [number, number, number];
+  if (age === s3 && age === expanded) return "same";
+  if (s3 < age && expanded < age) return "yes";
+  if (s3 >= age && expanded >= age) return "no";
+  return s3 < age ? "s3" : "exp";
+}
+
 /** Did adding sensors move this engine's estimate closer to the official RUL? */
 export function sensorVerdict(outcome: Outcome): { answer: string; detail: string } {
   const [age, s3, expanded] = MODELS.map((m) => Math.abs(outcome.errors[m.key])) as [number, number, number];

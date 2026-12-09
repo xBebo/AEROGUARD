@@ -1,4 +1,5 @@
 import { SENSORS, type SensorKey } from "@/lib/fleet";
+import type { HomeStrings } from "./homeStrings";
 
 // Original illustrative two-spool turbofan section. Geometry is written as radius
 // profiles r(x) for the upper half, then mirrored about the shaft centreline.
@@ -103,14 +104,15 @@ interface Props {
   sensor: SensorKey;
   readings: Record<SensorKey, number>;
   onSensor: (key: SensorKey) => void;
+  t: HomeStrings;
 }
 
-export function EngineIllustration({ engineId, sensor, readings, onSensor }: Props) {
+export function EngineIllustration({ engineId, sensor, readings, onSensor, t }: Props) {
   return (
     <figure className="engine-figure">
       <div className="engine-canvas">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby="engine-svg-title" className="engine-svg">
-          <title id="engine-svg-title">Illustrative two-spool turbofan cross-section with fan, compressors, combustor, turbines and exhaust</title>
+          <title id="engine-svg-title">{t.drawingTitle}</title>
           <g className="eng-grid" aria-hidden="true">
             {Array.from({ length: 13 }, (_, i) => (
               <line key={i} x1={i * 100} x2={i * 100} y1={56} y2={H - 50} />
@@ -122,12 +124,12 @@ export function EngineIllustration({ engineId, sensor, readings, onSensor }: Pro
             <UpperHalf />
           </g>
           <g className="eng-stations" aria-hidden="true">
-            {MODULES.map(({ label, from, to }) => (
+            {MODULES.map(({ label, from, to }, i) => (
               <g key={label}>
                 <line x1={from} x2={to} y1={42} y2={42} />
                 <line x1={from} x2={from} y1={36} y2={48} />
                 <line x1={to} x2={to} y1={36} y2={48} />
-                <text x={(from + to) / 2} y={28} textAnchor="middle">{label}</text>
+                <text x={(from + to) / 2} y={28} textAnchor="middle">{t.modules[i]}</text>
               </g>
             ))}
           </g>
@@ -147,18 +149,18 @@ export function EngineIllustration({ engineId, sensor, readings, onSensor }: Pro
           </g>
         </svg>
         <div className="engine-tags">
-          {SENSORS.map(({ key, label }) => (
+          {SENSORS.map(({ key }) => (
             <button
               key={key}
               type="button"
               className="engine-tag"
               style={{ left: `${PROBES[key].tagX}%`, top: `${(TAG_Y / H) * 100}%` }}
               aria-pressed={key === sensor}
-              aria-label={`${label}: ${readings[key].toFixed(2)} at the selected cycle. Show this instrument.`}
+              aria-label={t.tagLabel(t.sensors[key], readings[key].toFixed(2))}
               onClick={() => onSensor(key)}
             >
               <span className="engine-tag-name">
-                <span className="long">{label}</span>
+                <span className="long">{t.sensors[key]}</span>
                 <span className="short">{SENSORS.find((s) => s.key === key)!.short}</span>
               </span>
               <span className="engine-tag-value">{readings[key].toFixed(2)}</span>
@@ -167,7 +169,7 @@ export function EngineIllustration({ engineId, sensor, readings, onSensor }: Pro
         </div>
       </div>
       <figcaption>
-        Engine {engineId}, drawn as an illustrative turbofan. Sensor tag positions are illustrative, not documented locations. See Method.
+        {t.drawingCaption(engineId)}
       </figcaption>
     </figure>
   );

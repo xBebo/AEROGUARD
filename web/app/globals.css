@@ -11,9 +11,9 @@
   --faint: #7a756d;
   --accent: #f5a524; /* reserved for the active instrument and replay cursor */
   --accent-soft: rgb(245 165 36 / 0.13);
-  --m-age: #8db6dd;
-  --m-s3: #c6a8f0;
-  --m-exp: #6fd8a8;
+  --m-age: #338ced; /* model colours: validated CVD-safe set on the dark panel */
+  --m-s3: #e76624;
+  --m-exp: #00a888;
   --eng-line: #e6e0d5;
   --eng-mid: #9a948a;
   --eng-hair: #5f5b55;
@@ -1478,5 +1478,152 @@ main {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Arabic (RTL) typography */
+[dir="rtl"][dir] h1,
+[dir="rtl"][dir] h2,
+[dir="rtl"][dir] h3 {
+  font-family: var(--font-ar-head), var(--font-ar), serif;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+[dir="rtl"] .lede,
+[dir="rtl"] p,
+[dir="rtl"] li {
+  line-height: 1.75;
+}
+[dir="rtl"] .mono {
+  font-family: var(--mono);
+}
+
+/* Shared masthead: page links, extras and language switch */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgb(15 17 19 / 0.86);
+  backdrop-filter: blur(10px);
+}
+.masthead-end {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.masthead nav a {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  transition: color 0.2s, background 0.2s;
+}
+.masthead nav a[aria-current="page"] {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.masthead nav {
+  gap: 0.25rem;
+}
+.masthead-extra {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--rule);
+  font-size: 0.92rem;
+}
+.masthead-extra a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.masthead-extra a:hover {
+  color: var(--text);
+}
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 11px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--ink);
+}
+.masthead[dir="rtl"] {
+  font-family: var(--font-ar), "Segoe UI", Tahoma, var(--tech);
+}
+.masthead[dir="rtl"] .wordmark-name {
+  font-family: var(--tech);
+}
+@media (max-width: 760px) {
+  .masthead {
+    flex-wrap: wrap;
+  }
+  .masthead-end {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .masthead-extra {
+    padding-inline-start: 0;
+    border: 0;
+  }
+}
+
+/* Hover labels on 3D engine parts (lab and dashboard) */
+.part-tag span {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(15 17 19 / 0.85);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font: 500 12px var(--tech);
+  pointer-events: none;
+}
+.part-tag span {
+  line-height: 1.4;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+}
+[dir="rtl"] .part-tag span {
+  font-family: var(--font-ar), "Segoe UI", Tahoma, sans-serif;
+  font-size: 12.5px;
+}
+
+/* Home page in Arabic: mirror the few physical-direction rules. Charts and the
+   replay transport stay left-to-right so cycles still increase to the right. */
+[dir="rtl"] .scale-label small {
+  margin-left: 0;
+  margin-right: 0.6rem;
+}
+[dir="rtl"] .status-error {
+  border-left: 1px solid var(--rule-2);
+  border-right: 4px solid var(--accent);
+}
+[dir="rtl"] .method ul {
+  padding-left: 0;
+  padding-right: 1.2rem;
+}
+[dir="rtl"] .picker-row .btn-icon svg {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .trace-plot,
+[dir="rtl"] .trace-x {
+  margin-left: 4.4rem;
+}
+@media (max-width: 640px) {
+  [dir="rtl"] .scale-label small {
+    margin-right: 0;
   }
 }

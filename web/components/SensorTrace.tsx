@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { MODELS, SENSORS, cycles1, type Engine, type SensorKey } from "@/lib/fleet";
+import { MODELS, cycles1, type Engine, type SensorKey } from "@/lib/fleet";
+import type { HomeStrings } from "./homeStrings";
 
 const VW = 1000;
 const VH = 300;
@@ -8,11 +9,12 @@ interface Props {
   engine: Engine;
   cycleIndex: number;
   sensor: SensorKey;
+  t: HomeStrings;
 }
 
-export function SensorTrace({ engine, cycleIndex, sensor }: Props) {
+export function SensorTrace({ engine, cycleIndex, sensor, t }: Props) {
   const [tableOpen, setTableOpen] = useState(false);
-  const label = SENSORS.find((s) => s.key === sensor)!.label;
+  const label = t.sensors[sensor];
   const n = engine.cycles.length;
 
   // Fixed per engine and sensor: the axes never rescale while the replay advances.
@@ -36,13 +38,13 @@ export function SensorTrace({ engine, cycleIndex, sensor }: Props) {
   return (
     <div className="trace">
       <p className="trace-readout" aria-live="off">
-        <span className="trace-readout-label">{label} at cycle {record.cycle}</span>
+        <span className="trace-readout-label">{t.traceAt(label, record.cycle)}</span>
         <span className="trace-readout-value">{current.toFixed(2)}</span>
       </p>
       <p className="trace-range">
-        Observed so far ({observed.length} of {n} cycles): {seenMin.toFixed(2)} to {seenMax.toFixed(2)}. Raw sensor value; units not stated in the dataset readme.
+        {t.traceRange(observed.length, n, seenMin.toFixed(2), seenMax.toFixed(2))}
       </p>
-      <div className="trace-plot">
+      <div className="trace-plot" dir="ltr">
         <span className="trace-y trace-y-top">{scale.hi.toFixed(2)}</span>
         <span className="trace-y trace-y-bottom">{scale.lo.toFixed(2)}</span>
         <svg viewBox={`0 0 ${VW} ${VH}`} preserveAspectRatio="none" aria-hidden="true">
@@ -54,22 +56,22 @@ export function SensorTrace({ engine, cycleIndex, sensor }: Props) {
         </svg>
         <span className="trace-dot" style={{ left: `${(x(cycleIndex) / VW) * 100}%`, top: `${(y(current) / VH) * 100}%` }} />
       </div>
-      <div className="trace-x" aria-hidden="true">
-        <span>Cycle 1</span>
-        <span>Recorded cycle</span>
+      <div className="trace-x" aria-hidden="true" dir="ltr">
+        <span>{t.cycle1}</span>
+        <span>{t.recordedCycle}</span>
         <span>{n}</span>
       </div>
       <details className="values" onToggle={(e) => setTableOpen(e.currentTarget.open)}>
-        <summary>Show observed values as a table ({observed.length} cycles)</summary>
+        <summary>{t.showTable(observed.length)}</summary>
         {tableOpen && (
           <div className="values-scroll">
             <table>
-              <caption className="sr-only">{label} and model estimates for Engine {engine.id}, cycles 1 to {record.cycle}</caption>
+              <caption className="sr-only">{t.tableCaption(label, engine.id, record.cycle)}</caption>
               <thead>
                 <tr>
-                  <th scope="col">Cycle</th>
+                  <th scope="col">{t.cycle}</th>
                   <th scope="col">{label}</th>
-                  {MODELS.map((m) => <th key={m.key} scope="col">{m.label}, cycles</th>)}
+                  {MODELS.map((m) => <th key={m.key} scope="col">{t.modelCycles(t.models[m.key])}</th>)}
                 </tr>
               </thead>
               <tbody>
