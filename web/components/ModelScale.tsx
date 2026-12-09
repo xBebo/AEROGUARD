@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import {
-  MODELS, cycles1, describeClosest, describeError, endpointOutcome, sensorVerdict, type Engine,
+  MODELS, cycles1, endpointOutcome, verdictKey, type Engine,
 } from "@/lib/fleet";
+import type { HomeStrings } from "./homeStrings";
 
 interface Props {
   engine: Engine;
@@ -9,9 +10,10 @@ interface Props {
   revealed: boolean;
   onReveal: () => void;
   onFleet: () => void;
+  t: HomeStrings;
 }
 
-export function ModelScale({ engine, cycleIndex, revealed, onReveal, onFleet }: Props) {
+export function ModelScale({ engine, cycleIndex, revealed, onReveal, onFleet, t }: Props) {
   const record = engine.cycles[cycleIndex]!;
   const last = engine.cycles.length - 1;
   const atEnd = cycleIndex === last;
@@ -30,11 +32,11 @@ export function ModelScale({ engine, cycleIndex, revealed, onReveal, onFleet }: 
   return (
     <section className="estimates" aria-labelledby="estimates-title">
       <div className="panel-head">
-        <h2 id="estimates-title">Estimated remaining life</h2>
-        <p>At cycle {record.cycle}, in remaining operating cycles. Point estimates, not failure probabilities.</p>
+        <h2 id="estimates-title">{t.estimatesTitle}</h2>
+        <p>{t.estimatesSub(record.cycle)}</p>
       </div>
 
-      <div className="scale" role="group" aria-label={`Model estimates at cycle ${record.cycle}`}>
+      <div className="scale" role="group" aria-label={t.scaleLabel(record.cycle)}>
         <div className="scale-row scale-axis" aria-hidden="true">
           <span />
           <div className="scale-track">
@@ -42,7 +44,7 @@ export function ModelScale({ engine, cycleIndex, revealed, onReveal, onFleet }: 
               <span key={t} className="scale-tick" style={{ left: pct(t) }}>{t}</span>
             ))}
             {outcome && (
-              <span className="truth-label" style={{ left: pct(outcome.actual) }}>Actual {outcome.actual}</span>
+              <span className="truth-label" style={{ left: pct(outcome.actual) }}>{t.actual(outcome.actual)}</span>
             )}
           </div>
           <span />
@@ -56,8 +58,8 @@ export function ModelScale({ engine, cycleIndex, revealed, onReveal, onFleet }: 
               <div className="scale-label">
                 <span className={`mark mark-${m.key}`} aria-hidden="true" />
                 <span>
-                  <strong>{m.label}</strong>
-                  <small>{m.formula}</small>
+                  <strong>{t.models[m.key]}</strong>
+                  <small>{t.formulas[m.key]}</small>
                 </span>
               </div>
               <div className="scale-track" aria-hidden="true">
@@ -71,10 +73,10 @@ export function ModelScale({ engine, cycleIndex, revealed, onReveal, onFleet }: 
                 <span className={`dot dot-${m.key}`} style={{ left: pct(value) }} />
               </div>
               <div className="scale-value">
-                <span className="num">{cycles1(value)}</span> <span className="unit">cycles</span>
+                <span className="num">{cycles1(value)}</span> <span className="unit">{t.cycles}</span>
                 {error !== undefined && (
                   <small className="scale-verdict">
-                    {closest && <span className="closest-tag">Closest</span>} {describeError(error)}
+                    {closest && <span className="closest-tag">{t.closest}</span>} {t.error(error)}
                   </small>
                 )}
               </div>
@@ -87,25 +89,23 @@ export function ModelScale({ engine, cycleIndex, revealed, onReveal, onFleet }: 
         {!outcome ? (
           <>
             <button type="button" className="btn btn-reveal" disabled={!atEnd} onClick={onReveal} aria-describedby="reveal-hint">
-              Reveal actual RUL
+              {t.reveal}
             </button>
             <p id="reveal-hint" className="hint">
-              {atEnd
-                ? `Cycle ${record.cycle} is the last recorded cycle. The official remaining life is known here.`
-                : `Available at the final observed cycle (${last + 1}). The official RUL is published only for that cycle.`}
+              {atEnd ? t.hintEnd(record.cycle) : t.hintWait(last + 1)}
             </p>
           </>
         ) : (
           <div className="outcome">
             <p className="outcome-truth">
-              Engine {engine.id} actually had <strong className="num">{outcome.actual}</strong> cycles left after cycle {record.cycle}.
+              {t.outcomeTruth(engine.id, <strong className="num">{outcome.actual}</strong>, record.cycle)}
             </p>
-            <p className="outcome-closest">{describeClosest(outcome)}.</p>
+            <p className="outcome-closest">{t.closestOf(outcome.closest.map((k) => t.models[k]))}.</p>
             <p className="outcome-question">
-              Did adding sensors help this engine? <strong>{sensorVerdict(outcome).answer}.</strong> {sensorVerdict(outcome).detail}
+              {t.sensorsHelp} <strong>{t.verdict[verdictKey(outcome)][0]}.</strong> {t.verdict[verdictKey(outcome)][1]}
             </p>
             <button type="button" className="btn btn-fleet" onClick={onFleet}>
-              How did the models perform across all engines? <span aria-hidden="true">↓</span>
+              {t.toFleet} <span aria-hidden="true">↓</span>
             </button>
           </div>
         )}

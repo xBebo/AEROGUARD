@@ -4,6 +4,7 @@ import { EngineIllustration } from "./EngineIllustration";
 import { FleetResults } from "./FleetResults";
 import { ModelScale } from "./ModelScale";
 import { SensorTrace } from "./SensorTrace";
+import type { HomeStrings } from "./homeStrings";
 
 interface State {
   engine: number; // index into engines
@@ -29,9 +30,10 @@ interface Props {
   engines: Engine[];
   test: ScoreRow[];
   cv: ScoreRow[];
+  t: HomeStrings;
 }
 
-export function Explorer({ engines, test, cv }: Props) {
+export function Explorer({ engines, test, cv, t }: Props) {
   // Every displayed value derives from this single state; the reducer enforces the rules.
   const [state, dispatch] = useReducer((s: State, a: Action): State => {
     const last = engines[s.engine]!.cycles.length - 1;
@@ -93,75 +95,73 @@ export function Explorer({ engines, test, cv }: Props) {
       <div className="explorer">
         <div className="col col-console">
         <section className="intro" aria-labelledby="intro-title">
-          <p className="eyebrow">FD001 official test engines · recorded simulations</p>
-          <h1 id="intro-title">How much life did this engine have left?</h1>
-          <p className="lede">
-            Replay a simulated turbofan’s recorded cycles, compare three regression estimates of its remaining useful life, then reveal the
-            official answer. Life is counted in <strong>operating cycles</strong>.
-          </p>
+          <p className="eyebrow">{t.eyebrow}</p>
+          <h1 id="intro-title">{t.title}</h1>
+          <p className="lede">{t.lede()}</p>
           <div className="picker">
-            <label htmlFor="engine-select">Test engine</label>
+            <label htmlFor="engine-select">{t.testEngine}</label>
             <div className="picker-row">
-              <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "engine", index: state.engine - 1 })} disabled={state.engine === 0} aria-label="Previous engine">
+              <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "engine", index: state.engine - 1 })} disabled={state.engine === 0} aria-label={t.prevEngine}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
               </button>
               <select id="engine-select" value={state.engine} onChange={(e) => dispatch({ type: "engine", index: Number(e.target.value) })}>
                 {engines.map((e, i) => (
                   <option key={e.id} value={i}>
-                    Engine {e.id} · {e.cycles.length} cycles
+                    {t.engineOption(e.id, e.cycles.length)}
                   </option>
                 ))}
               </select>
-              <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "engine", index: state.engine + 1 })} disabled={state.engine === engines.length - 1} aria-label="Next engine">
+              <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "engine", index: state.engine + 1 })} disabled={state.engine === engines.length - 1} aria-label={t.nextEngine}>
                 <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
               </button>
               <button type="button" className="btn btn-primary" onClick={explore}>
-                Explore engine {engine.id}
+                {t.explore(engine.id)}
               </button>
             </div>
             <p className="facts">
-              <span><span className="num">{engine.cycles.length}</span> recorded cycles</span>
-              <span>Record ends before failure</span>
-              <span>Actual RUL hidden until the last cycle</span>
+              <span><span className="num">{engine.cycles.length}</span> {t.recordedCycles}</span>
+              <span>{t.recordEnds}</span>
+              <span>{t.hiddenUntil}</span>
             </p>
           </div>
         </section>
 
-        <section className="transport" aria-label="Replay controls">
+        <section className="transport" aria-label={t.replayControls}>
           <div className="transport-status">
-            <span className="transport-engine">Engine {engine.id}</span>
+            <span className="transport-engine">{t.engine(engine.id)}</span>
             <output htmlFor="cycle-range" className="transport-cycle" aria-live="off">
-              Cycle <span className="num">{record.cycle}</span> <span className="of">of {engine.cycles.length}</span>
+              {t.cycle} <span className="num">{record.cycle}</span> <span className="of">{t.of(engine.cycles.length)}</span>
             </output>
-            <span className={atEnd ? "transport-flag is-end" : "transport-flag"}>{atEnd ? "Last recorded cycle" : state.playing ? "Replaying" : "Paused"}</span>
+            <span className={atEnd ? "transport-flag is-end" : "transport-flag"}>{atEnd ? t.lastCycle : state.playing ? t.replaying : t.paused}</span>
           </div>
           <input
             id="cycle-range"
+            dir="ltr"
             type="range"
             min={1}
             max={engine.cycles.length}
             value={record.cycle}
             onChange={(e) => dispatch({ type: "cycle", index: Number(e.target.value) - 1 })}
-            aria-label={`Recorded cycle, 1 to ${engine.cycles.length}`}
-            aria-valuetext={`Cycle ${record.cycle} of ${engine.cycles.length}`}
+            aria-label={t.rangeLabel(engine.cycles.length)}
+            aria-valuetext={t.rangeValue(record.cycle, engine.cycles.length)}
             style={{ "--fill": `${engine.cycles.length > 1 ? (state.cycle / last) * 100 : 100}%` } as CSSProperties}
           />
-          <div className="transport-buttons">
-            <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "cycle", index: 0 })} disabled={state.cycle === 0} aria-label="First cycle">
+          <div className="transport-buttons" dir="ltr">
+            <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "cycle", index: 0 })} disabled={state.cycle === 0} aria-label={t.firstCycle}>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3v10M12 3 6 8l6 5" /></svg>
             </button>
-            <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "cycle", index: state.cycle - 1 })} disabled={state.cycle === 0} aria-label="Previous cycle">
+            <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "cycle", index: state.cycle - 1 })} disabled={state.cycle === 0} aria-label={t.prevCycle}>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
             </button>
-            <button type="button" ref={playRef} className="btn btn-play" onClick={() => dispatch({ type: "toggle" })} aria-label={state.playing ? "Pause replay" : atEnd ? "Replay from cycle 1" : "Play replay"}>
+            <button type="button" ref={playRef} className="btn btn-play" onClick={() => dispatch({ type: "toggle" })} aria-label={state.playing ? t.pauseReplay : atEnd ? t.replayFrom1 : t.playReplay}>
               <svg viewBox="0 0 16 16" aria-hidden="true">{state.playing ? <path d="M5 3v10M11 3v10" /> : <path d="M5 3l8 5-8 5z" className="fill" />}</svg>
-              <span>{state.playing ? "Pause" : atEnd ? "Replay" : "Play"}</span>
+              <span>{state.playing ? t.pause : atEnd ? t.replay : t.play}</span>
             </button>
-            <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "cycle", index: state.cycle + 1 })} disabled={atEnd} aria-label="Next cycle">
+            <button type="button" className="btn btn-icon" onClick={() => dispatch({ type: "cycle", index: state.cycle + 1 })} disabled={atEnd} aria-label={t.nextCycle}>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
             </button>
-            <button type="button" className="btn btn-end" onClick={() => dispatch({ type: "cycle", index: last })} disabled={atEnd} aria-label="Jump to last recorded cycle">
-              <span>End</span>
+            <button type="button" className="btn btn-end" onClick={() => dispatch({ type: "cycle", index: last })} disabled={atEnd} aria-label={t.jumpLast}>
+              <span>{t.end}</span>
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 3v10M4 3l6 5-6 5" /></svg>
             </button>
           </div>
@@ -173,33 +173,34 @@ export function Explorer({ engines, test, cv }: Props) {
           revealed={state.revealed}
           onReveal={() => dispatch({ type: "reveal" })}
           onFleet={toFleet}
+          t={t}
         />
         </div>
 
         <div className="col col-engine">
         <div className="figure-slot" ref={figureRef}>
-          <EngineIllustration engineId={engine.id} sensor={state.sensor} readings={record.sensors} onSensor={(key) => dispatch({ type: "sensor", key })} />
+          <EngineIllustration engineId={engine.id} sensor={state.sensor} readings={record.sensors} onSensor={(key) => dispatch({ type: "sensor", key })} t={t} />
         </div>
 
         <section className="instrument" aria-labelledby="instrument-title">
           <div className="panel-head">
-            <h2 id="instrument-title">Instrument</h2>
+            <h2 id="instrument-title">{t.instrument}</h2>
             <fieldset className="segmented sensor-pick">
-              <legend className="sr-only">Sensor shown in the trace</legend>
+              <legend className="sr-only">{t.sensorLegend}</legend>
               {SENSORS.map((s) => (
                 <label key={s.key}>
                   <input type="radio" name="sensor" value={s.key} checked={state.sensor === s.key} onChange={() => dispatch({ type: "sensor", key: s.key })} />
-                  <span>{s.label}</span>
+                  <span>{t.sensors[s.key]}</span>
                 </label>
               ))}
             </fieldset>
           </div>
-          <SensorTrace engine={engine} cycleIndex={state.cycle} sensor={state.sensor} />
+          <SensorTrace engine={engine} cycleIndex={state.cycle} sensor={state.sensor} t={t} />
         </section>
         </div>
       </div>
 
-      <FleetResults engines={engines} test={test} cv={cv} headingRef={fleetRef} />
+      <FleetResults engines={engines} test={test} cv={cv} headingRef={fleetRef} t={t} />
     </>
   );
 }
