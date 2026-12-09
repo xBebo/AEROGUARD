@@ -8,6 +8,7 @@ import { loadFleetData, type FleetData } from "@/lib/load";
 import { ErrorStrips, Parity, Scorecard } from "./Accuracy";
 import { EngineDetail } from "./EngineDetail";
 import { FleetReplay } from "./FleetReplay";
+import { LiveAircraft } from "./LiveAircraft";
 import { STRINGS, type Lang, type Strings } from "./i18n";
 import { Planner } from "./Planner";
 import { signed } from "./chart";
@@ -138,6 +139,16 @@ function Board({ t, data }: { t: Strings; data: FleetData }) {
         <Kpi label={t.kpiBias} value={signed(score("expanded").bias)} unit={t.cycles} note={t.kpiBiasNote} tone="warn" />
         <Kpi label={t.kpiDue} value={String(findings.due)} note={t.kpiDueNote} tone="crit" />
       </section>
+
+      <LiveAircraft
+        t={t}
+        engine={engine}
+        model={model}
+        progress={progress}
+        playing={playing}
+        onPlay={() => play(!playing)}
+        onInspect={() => document.getElementById("detail-h")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+      />
 
       <div className="dash-row two">
         <FleetReplay

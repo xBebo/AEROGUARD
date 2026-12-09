@@ -16,13 +16,16 @@ interface Props {
   shadowY?: number;
   minDistance?: number;
   maxDistance?: number;
+  /** "never" pauses rendering, e.g. while the canvas is scrolled out of view. */
+  frameloop?: "always" | "demand" | "never";
 }
 
-export function Stage({ children, camera = [4.5, 1.6, 5.5], fov = 35, autoRotate = true, sky = false, shadowY = -1.6, minDistance = 3, maxDistance = 14 }: Props) {
+export function Stage({ children, camera = [4.5, 1.6, 5.5], fov = 35, autoRotate = true, sky = false, shadowY = -1.6, minDistance = 3, maxDistance = 14, frameloop = "always" }: Props) {
   const background = sky ? "#bcd3e6" : "#0f1113";
   return (
     <Canvas
       shadows
+      frameloop={frameloop}
       dpr={[1, 2]}
       camera={{ position: camera, fov, near: 0.1, far: 100 }}
       gl={{ antialias: true, powerPreference: "high-performance" }}

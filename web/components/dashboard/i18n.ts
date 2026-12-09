@@ -1,6 +1,17 @@
 import type { ModelKey } from "@/lib/fleet";
 import type { Band } from "@/lib/dashboard";
 
+export interface Narration {
+  band: Band;
+  flight: number;
+  flights: number;
+  rul: string;
+  model: string;
+  t30: string;
+  actual: number | null;
+  error: string | null;
+}
+
 export type Lang = "en" | "ar";
 
 const en = {
@@ -75,6 +86,36 @@ const en = {
   table: "Show as table",
   hideTable: "Hide table",
   source: "Source: explorer_data/*.csv, exported by R",
+  liveTitle: (id: number) => `Live flight · engine ${id}`,
+  liveLede: "One flight is one cycle. Press play to fly this engine through its whole recorded life and watch its condition change, using the real sensor readings and R's estimate at every flight.",
+  playLife: "Fly its life",
+  guideToggle: "How to read this",
+  flight: "Flight",
+  cautionOff: "No caution",
+  cautionPlan: "Caution · plan maintenance",
+  cautionGround: "Master caution · ground the engine",
+  vsFirst: "Change since its first 10 flights",
+  sensorTag: { sensor_3: "T30", sensor_4: "T50", sensor_11: "Ps30" } as Record<"sensor_3" | "sensor_4" | "sensor_11", string>,
+  sensorName: { sensor_3: "HPC outlet temp.", sensor_4: "LPT outlet temp.", sensor_11: "HPC outlet pressure" } as Record<"sensor_3" | "sensor_4" | "sensor_11", string>,
+  sensorUnit: { sensor_3: "°R", sensor_4: "°R", sensor_11: "psia" } as Record<"sensor_3" | "sensor_4" | "sensor_11", string>,
+  narrate: (n: Narration): string => {
+    const head = `Flight ${n.flight} of ${n.flights}. `;
+    const body = {
+      good: `The engine is healthy: ${n.model} estimates ${n.rul} cycles left. As the high-pressure compressor (HPC) wears, watch T30 and T50 creep up and Ps30 drift.`,
+      watch: `Wear is showing. T30 is ${n.t30} °R from its first flights and ${n.model} now estimates ${n.rul} cycles left, so the engine goes under watch.`,
+      plan: `Only ${n.rul} cycles left by ${n.model}. Time to book the shop visit: the ring turns amber-red and the smoke trail thickens.`,
+      ground: `${n.model} estimates ${n.rul} cycles: ground the engine. Flying on risks a compressor failure in service.`,
+    }[n.band];
+    const end = n.actual === null ? "" : ` The record ends here. The official RUL was ${n.actual} cycles, so the estimate was off by ${n.error}.`;
+    return head + body + end;
+  },
+  guide: [
+    ["Ring colour", "around the intake of the right-hand engine shows the chosen model's estimate from R: green healthy, amber watch, red near the end."],
+    ["Gauges", "are the real recorded sensor values for this flight from NASA C-MAPSS, with their change since the engine's first 10 flights. Rising temperatures mean the compressor is wearing."],
+    ["Smoke trail", "is a visual cue only: it appears once the estimate drops below 75 cycles and thickens as it falls. Real HPC wear does not always produce visible smoke."],
+    ["Caution light", "turns on when the estimate falls below 30 cycles (plan) and becomes a master caution below 15 (ground)."],
+    ["Bottom bar", "shows how far through its recorded life the engine is. Click the engine in 3D to jump to its charts."],
+  ] as [string, string][],
 };
 
 export interface Findings {
@@ -165,6 +206,36 @@ const ar: Strings = {
   table: "اعرضها جدول",
   hideTable: "اخفي الجدول",
   source: "المصدر: explorer_data/*.csv، متصدّرة من R",
+  liveTitle: (id) => `رحلة حية · محرك ${id}`,
+  liveLede: "كل رحلة = دورة واحدة. دوس تشغيل وطيّر المحرك ده في عمره المسجّل كله، وشوف حالته بتتغير بقراءات الحساسات الحقيقية وتقدير R في كل رحلة.",
+  playLife: "طيّر عمره",
+  guideToggle: "إزاي تقرا الشاشة",
+  flight: "رحلة",
+  cautionOff: "مافيش تحذير",
+  cautionPlan: "تحذير · خطّط للصيانة",
+  cautionGround: "تحذير رئيسي · وقّف المحرك",
+  vsFirst: "التغيير من أول 10 رحلات",
+  sensorTag: { sensor_3: "T30", sensor_4: "T50", sensor_11: "Ps30" },
+  sensorName: { sensor_3: "حرارة خروج الـ HPC", sensor_4: "حرارة خروج الـ LPT", sensor_11: "ضغط خروج الـ HPC" },
+  sensorUnit: { sensor_3: "°R", sensor_4: "°R", sensor_11: "psia" },
+  narrate: (n) => {
+    const head = `رحلة ${n.flight} من ${n.flights}. `;
+    const body = {
+      good: `المحرك سليم: ${n.model} مقدّر إن فاضل ${n.rul} دورة. ومع تآكل الضاغط عالي الضغط (HPC) هتلاحظ T30 وT50 بيزيدوا وPs30 بيتحرك.`,
+      watch: `التآكل بدأ يبان. T30 اتغيرت ${n.t30} °R عن أول رحلاته، و${n.model} بقى مقدّر ${n.rul} دورة، فالمحرك دخل تحت المراقبة.`,
+      plan: `فاضل ${n.rul} دورة بس حسب ${n.model}. وقت حجز الصيانة: الحلقة بقت برتقالي-أحمر والدخان بيتقل.`,
+      ground: `${n.model} مقدّر ${n.rul} دورة: وقّف المحرك. لو كمّل طيران ممكن الضاغط يفشل وهو شغال.`,
+    }[n.band];
+    const end = n.actual === null ? "" : ` التسجيل خلص هنا. العمر الرسمي كان ${n.actual} دورة، يعني التقدير غلط بـ ${n.error}.`;
+    return head + body + end;
+  },
+  guide: [
+    ["لون الحلقة", "حوالين مدخل المحرك اليمين بيوضح تقدير الموديل المختار من R: أخضر سليم، أصفر مراقبة، أحمر قرب النهاية."],
+    ["العدادات", "دي قراءات الحساسات الحقيقية المسجّلة للرحلة دي من NASA C-MAPSS، ومعاها التغيير من أول 10 رحلات. ارتفاع الحرارة معناه إن الضاغط بيتآكل."],
+    ["الدخان", "علامة بصرية بس: بيظهر لما التقدير ينزل تحت 75 دورة وبيتقل كل ما ينزل. تآكل الـ HPC الحقيقي مش دايماً بيطلّع دخان باين."],
+    ["لمبة التحذير", "بتنوّر لما التقدير ينزل تحت 30 دورة (خطّط)، وبتبقى تحذير رئيسي تحت 15 (وقّف)."],
+    ["الشريط اللي تحت", "بيوضح المحرك وصل فين في عمره المسجّل. اضغط على المحرك في الـ 3D عشان تروح لرسوماته."],
+  ],
 };
 
 export const STRINGS: Record<Lang, Strings> = { en, ar };
