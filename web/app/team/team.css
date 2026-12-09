@@ -1,0 +1,145 @@
+/* Team page: pixel-art portraits in framed cards. */
+.team {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: clamp(18px, 3vw, 40px) clamp(14px, 2.4vw, 32px) 56px;
+  display: grid;
+  gap: 34px;
+}
+.team[dir="rtl"] {
+  font-family: var(--font-ar), "Segoe UI", Tahoma, var(--tech);
+}
+.team-head h1 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 4px 0 8px;
+}
+.team-head .lede {
+  color: var(--muted);
+  max-width: 60ch;
+}
+.team-section {
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 14px;
+}
+.team[dir="rtl"] .team-section {
+  letter-spacing: 0;
+  font-size: 0.95rem;
+}
+
+.team-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px;
+}
+.team-grid-staff {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  max-width: 540px;
+}
+
+.team-card {
+  --tone: var(--m-exp);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 16px 16px 18px;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 4px;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+.team-card.role-doctor {
+  --tone: var(--accent);
+}
+.team-card.role-ta {
+  --tone: var(--m-age);
+}
+.team-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--tone);
+}
+.team-card h3 {
+  margin-top: 10px;
+  font-size: 1.05rem;
+  color: var(--text);
+}
+.team-name-alt {
+  font-size: 0.82rem;
+  color: var(--faint);
+}
+.team-role {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--tone);
+  color: var(--tone);
+}
+
+/* The portrait sits on a chunky pixel "window" with a soft sky behind it. */
+.team-frame {
+  width: 100%;
+  max-width: 168px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: end center;
+  background:
+    linear-gradient(to bottom, transparent 70%, rgb(0 0 0 / 0.18) 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--tone) 35%, var(--panel-2)), var(--panel-2));
+  border: 4px solid var(--rule-2);
+  box-shadow:
+    4px 4px 0 var(--ink),
+    inset 0 0 0 4px color-mix(in srgb, var(--tone) 22%, transparent);
+  image-rendering: pixelated;
+  overflow: hidden;
+}
+.pixel-avatar {
+  width: 86%;
+  height: auto;
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pixel-body {
+    animation: pixel-bob 2.4s steps(2, jump-none) infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .pixel-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: pixel-blink 4.2s infinite;
+    animation-delay: var(--delay, 0s);
+  }
+  .team-card:hover .pixel-body {
+    animation: pixel-hop 0.5s steps(3) infinite;
+  }
+}
+@keyframes pixel-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(0.35px); }
+}
+@keyframes pixel-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.15); }
+}
+@keyframes pixel-hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.8px); }
+}
+
+.team-note {
+  font-size: 0.8rem;
+  color: var(--faint);
+}
+@media (min-width: 1000px) {
+  .team-grid:not(.team-grid-staff) {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
