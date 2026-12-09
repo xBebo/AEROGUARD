@@ -7,7 +7,7 @@
   align-content: start;
 }
 .lab[dir="rtl"] {
-  font-family: "Segoe UI", Tahoma, var(--tech);
+  font-family: var(--font-ar), "Segoe UI", Tahoma, var(--tech);
 }
 
 .lab-head {

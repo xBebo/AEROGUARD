@@ -15,7 +15,7 @@
   margin-inline: auto;
 }
 .dash[dir="rtl"] {
-  font-family: "Segoe UI", Tahoma, var(--tech);
+  font-family: var(--font-ar), "Segoe UI", Tahoma, var(--tech);
 }
 
 .dash-top {
@@ -628,4 +628,153 @@
   width: 100%;
   margin-inline: auto;
   gap: 3px;
+}
+
+/* Live flight */
+.live-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.live-stage {
+  position: relative;
+  height: clamp(380px, 52vh, 560px);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: #bcd3e6;
+}
+.flight-loading {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, #bcd3e6 30%, #d3e2ee 50%, #bcd3e6 70%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@keyframes shimmer { to { background-position: -200% 0; } }
+.hud {
+  position: absolute;
+  z-index: 2;
+  background: rgb(15 17 19 / 0.74);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+.hud-status {
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  align-items: center;
+  padding: 8px 12px;
+  max-width: calc(100% - 300px);
+}
+.hud-status b { font-size: 0.95rem; }
+.hud-band { font-weight: 700; }
+.hud-band.band-good { color: var(--good); }
+.hud-band.band-watch { color: var(--warn); }
+.hud-band.band-plan { color: var(--serious); }
+.hud-band.band-ground { color: var(--crit); }
+.caution {
+  inset-block-start: 12px;
+  inset-inline-end: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--muted);
+  transition: color 0.3s, border-color 0.3s;
+}
+.caution-lamp {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #3a3f45;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+}
+.caution.is-on {
+  color: var(--text);
+  border-color: color-mix(in srgb, var(--crit) 70%, transparent);
+}
+.caution.is-on .caution-lamp {
+  background: var(--crit);
+  box-shadow: 0 0 12px var(--crit);
+  animation: lamp 1s steps(2, jump-none) infinite;
+}
+@keyframes lamp { 50% { opacity: 0.25; } }
+.hud-gauges {
+  inset-block-start: 62px;
+  inset-inline-end: 12px;
+  width: 250px;
+  margin: 0;
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+.gauge dt {
+  color: var(--muted);
+  font-size: 0.74rem;
+}
+.gauge dt b { color: var(--text); margin-inline-end: 4px; }
+.gauge dd {
+  margin: 2px 0 0;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  direction: ltr;
+  justify-content: flex-end;
+}
+.gauge dd .mono:first-child { font-size: 1.05rem; color: var(--text); }
+.gauge dd small { color: var(--faint); }
+.gauge-delta {
+  margin-inline-start: auto;
+  order: -1;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.gauge-note {
+  margin: 0;
+  color: var(--faint);
+  font-size: 0.7rem;
+}
+.narration {
+  inset-inline: 12px;
+  inset-block-end: 22px;
+  margin: 0;
+  padding: 10px 14px;
+  line-height: 1.55;
+  font-size: 0.88rem;
+  max-width: calc(100% - 290px);
+}
+.life-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 6px;
+  background: rgb(15 17 19 / 0.5);
+  z-index: 2;
+  direction: ltr;
+}
+.life-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.guide {
+  margin: 0;
+  padding-inline-start: 1.3em;
+  display: grid;
+  gap: 8px;
+  font-size: 0.86rem;
+  color: var(--muted);
+  line-height: 1.5;
+  animation: dash-rise 0.4s ease both;
+}
+.guide b { color: var(--text); }
+@media (max-width: 800px) {
+  .hud-gauges { position: static; width: auto; margin: 8px; }
+  .hud-status, .narration { max-width: none; }
+  .live-stage { height: auto; min-height: 420px; }
 }
