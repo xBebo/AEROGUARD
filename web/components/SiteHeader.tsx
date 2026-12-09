@@ -6,14 +6,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export type Page = "home" | "dashboard" | "lab";
+export type Page = "home" | "dashboard" | "lab" | "team";
 export type SiteLang = "en" | "ar";
 
 const LABELS: Record<SiteLang, { sub: string; pages: Record<Page, string>; nav: string }> = {
-  en: { sub: "Remaining useful life · FD001", pages: { home: "Explorer", dashboard: "Dashboard", lab: "3D lab" }, nav: "Pages" },
-  ar: { sub: "العمر المتبقي · FD001", pages: { home: "المستكشف", dashboard: "الداشبورد", lab: "معمل 3D" }, nav: "الصفحات" },
+  en: { sub: "Remaining useful life · FD001", pages: { home: "Explorer", dashboard: "Dashboard", lab: "3D lab", team: "Team" }, nav: "Pages" },
+  ar: { sub: "العمر المتبقي · FD001", pages: { home: "المستكشف", dashboard: "الداشبورد", lab: "معمل 3D", team: "الفريق" }, nav: "الصفحات" },
 };
-const HREF: Record<Page, string> = { home: "/", dashboard: "/dashboard", lab: "/lab" };
+const HREF: Record<Page, string> = { home: "/", dashboard: "/dashboard", lab: "/lab", team: "/team" };
 
 export function SiteHeader({ page, lang = "en", setLang, extra }: { page: Page; lang?: SiteLang; setLang?: (l: SiteLang) => void; extra?: ReactNode }) {
   const l = LABELS[lang];
