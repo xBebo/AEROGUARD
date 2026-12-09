@@ -11,6 +11,7 @@ import { BusinessJet } from "./three/aircraft/BusinessJet";
 import { CargoJet } from "./three/aircraft/CargoJet";
 import type { AircraftProps } from "./three/aircraft/common";
 import { FighterJet } from "./three/aircraft/FighterJet";
+import { StealthBomber } from "./three/aircraft/StealthBomber";
 import { rulToHealth } from "./three/parts";
 import { Stage } from "./three/Stage";
 import { REALISTIC_ENGINE, RealisticEngine, useFileExists } from "./three/RealisticEngine";
@@ -19,12 +20,13 @@ import { PARTS, Turbofan, type PartId } from "./three/Turbofan";
 type View = "aircraft" | "engine" | "realistic";
 const VIEWS: View[] = ["aircraft", "engine", "realistic"];
 
-type AircraftKind = "airliner" | "bizjet" | "cargo" | "fighter";
+type AircraftKind = "airliner" | "bizjet" | "cargo" | "fighter" | "bomber";
 const AIRCRAFT: { key: AircraftKind; Component: (p: AircraftProps) => React.ReactNode; camera: [number, number, number]; matches: boolean }[] = [
   { key: "airliner", Component: Airliner, camera: [-8.6, 2.9, 8.6], matches: true },
   { key: "bizjet", Component: BusinessJet, camera: [-6.8, 2.4, 6.8], matches: false },
   { key: "cargo", Component: CargoJet, camera: [-9.2, 3.4, 9.2], matches: false },
   { key: "fighter", Component: FighterJet, camera: [-8.4, 2.8, -7.4], matches: false },
+  { key: "bomber", Component: StealthBomber, camera: [-8.6, 6.2, 9.6], matches: false },
 ];
 type Lang = "en" | "ar";
 
@@ -41,6 +43,7 @@ const T = {
     bizjet: "Business jet",
     cargo: "Cargo",
     fighter: "Fighter",
+    bomber: "Stealth bomber",
     matches: "Engine type matches the data",
     displayOnly: "Display only",
     noteTitle: "About this aircraft",
@@ -49,6 +52,7 @@ const T = {
       airliner: "C-MAPSS simulates a large commercial high-bypass turbofan (90,000 lbf thrust class). Twin-engine airliners use this kind of engine, so this is the aircraft the R models actually describe.",
       bizjet: "Shown for illustration. Business jets use much smaller turbofans than the engine C-MAPSS simulates, so the R results do not carry over directly.",
       cargo: "Shown for illustration. The glowing ring shows R's estimate on one of the four engines. C-MAPSS models a single engine, not a four-engine installation or a cargo flight profile.",
+      bomber: "Shown for illustration. A flying-wing stealth bomber in the style of the B-2: four non-afterburning engines buried inside the wing, breathing through intakes on top. C-MAPSS simulates an under-wing commercial turbofan, so the exhaust glow only reuses R's estimate to show the dashboard.",
       fighter: "Shown for illustration. Fighters use low-bypass afterburning turbofans, which C-MAPSS does not simulate. The nozzle ring reuses R's estimate only to show how the dashboard would look.",
     },
     data: "R data",
@@ -85,6 +89,7 @@ const T = {
     bizjet: "طيارة رجال أعمال",
     cargo: "طيارة شحن",
     fighter: "طيارة حربية",
+    bomber: "قاذفة شبحية",
     matches: "نوع المحرك مطابق للداتا",
     displayOnly: "للعرض فقط",
     noteTitle: "عن الطيارة دي",
@@ -93,6 +98,7 @@ const T = {
       airliner: "C-MAPSS بتحاكي محرك turbofan تجاري كبير بنسبة bypass عالية (فئة دفع 90,000 رطل). طيارات الركاب ذات المحركين بتستخدم النوع ده، فدي الطيارة اللي موديلات R بتوصفها فعلاً.",
       bizjet: "للتوضيح بس. طيارات رجال الأعمال محركاتها أصغر بكتير من المحرك اللي C-MAPSS بتحاكيه، فنتائج R مش بتنطبق عليها مباشرة.",
       cargo: "للتوضيح بس. الحلقة المضيئة بتعرض تقدير R على محرك واحد من الأربعة. C-MAPSS بتحاكي محرك واحد، مش طيارة بأربع محركات ولا طبيعة رحلات الشحن.",
+      bomber: "للتوضيح بس. قاذفة جناح طائر على طراز الـ B-2: أربع محركات من غير afterburner مدفونة جوه الجناح وبتسحب الهوا من فتحات فوق. C-MAPSS بتحاكي محرك تجاري تحت الجناح، فتوهج العادم هنا بيستخدم تقدير R بس عشان نوري شكل الداشبورد.",
       fighter: "للتوضيح بس. الطيارات الحربية بتستخدم محركات low-bypass فيها afterburner، وده نوع C-MAPSS مش بتحاكيه. الحلقة عند العادم بتستخدم تقدير R بس عشان نوري شكل الداشبورد.",
     },
     data: "بيانات R",
