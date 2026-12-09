@@ -1482,9 +1482,9 @@ main {
 }
 
 /* Arabic (RTL) typography */
-[dir="rtl"] h1,
-[dir="rtl"] h2,
-[dir="rtl"] h3 {
+[dir="rtl"][dir] h1,
+[dir="rtl"][dir] h2,
+[dir="rtl"][dir] h3 {
   font-family: var(--font-ar-head), var(--font-ar), serif;
   letter-spacing: 0;
   line-height: 1.5;
@@ -1591,4 +1591,12 @@ main {
   color: var(--text);
   font: 500 12px var(--tech);
   pointer-events: none;
+}
+.part-tag span {
+  line-height: 1.4;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.35);
+}
+[dir="rtl"] .part-tag span {
+  font-family: var(--font-ar), "Segoe UI", Tahoma, sans-serif;
+  font-size: 12.5px;
 }
