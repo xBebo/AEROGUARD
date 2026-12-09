@@ -1579,3 +1579,16 @@ main {
     border: 0;
   }
 }
+
+/* Hover labels on 3D engine parts (lab and dashboard) */
+.part-tag span {
+  display: inline-block;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(15 17 19 / 0.85);
+  border: 1px solid var(--accent);
+  color: var(--text);
+  font: 500 12px var(--tech);
+  pointer-events: none;
+}

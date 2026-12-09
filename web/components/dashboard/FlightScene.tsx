@@ -33,7 +33,7 @@ export default function FlightScene({ view, health, smoke, running, onEngineClic
   if (view === "engine") {
     // The studied engine on its own, as in the lab: spinning, cut open, HPC in the R health colour.
     return (
-      <Stage camera={[2.9, 1.0, 4.1]} shadowY={-1.45} frameloop={running ? "always" : "never"}>
+      <Stage key="engine" camera={[4.3, 1.5, 6.0]} shadowY={-1.45} frameloop={running ? "always" : "never"}>
         <group rotation={[0, 0, -Math.PI / 2]}>
           <Turbofan health={health} throttle={0.35 + 0.5 * health} cutaway={cutaway} exploded={exploded} highlight={hover} onHover={setHover} showLabels lang={lang} />
         </group>
@@ -41,7 +41,7 @@ export default function FlightScene({ view, health, smoke, running, onEngineClic
     );
   }
   return (
-    <Stage sky camera={[-7.8, 1.5, 6.6]} fov={34} autoRotate={false} minDistance={5} maxDistance={16} frameloop={running ? "always" : "never"}>
+    <Stage key="aircraft" sky camera={[-7.8, 1.5, 6.6]} fov={34} autoRotate={false} minDistance={5} maxDistance={16} frameloop={running ? "always" : "never"}>
       {/* lifted so the studied engine clears the narration bar */}
       <group position={[0, 0.75, 0]}>
         <Airliner health={health} onEngineClick={onEngineClick} />
