@@ -26,20 +26,6 @@
 .lab-sub {
   color: var(--muted);
 }
-.lab-head .wordmark-name {
-  font-size: 0.75rem;
-  letter-spacing: 0.3em;
-  color: var(--accent);
-}
-.lab-head-actions {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
-.lab-link {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
 
 .lab-grid {
   display: grid;

@@ -1497,3 +1497,85 @@ main {
 [dir="rtl"] .mono {
   font-family: var(--mono);
 }
+
+/* Shared masthead: page links, extras and language switch */
+.masthead {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgb(15 17 19 / 0.86);
+  backdrop-filter: blur(10px);
+}
+.masthead-end {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.masthead nav a {
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  transition: color 0.2s, background 0.2s;
+}
+.masthead nav a[aria-current="page"] {
+  color: var(--text);
+  background: var(--panel-2);
+}
+.masthead nav {
+  gap: 0.25rem;
+}
+.masthead-extra {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--rule);
+  font-size: 0.92rem;
+}
+.masthead-extra a {
+  color: var(--muted);
+  text-decoration: none;
+}
+.masthead-extra a:hover {
+  color: var(--text);
+}
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 4px 11px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.lang-switch button[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--ink);
+}
+.masthead[dir="rtl"] {
+  font-family: var(--font-ar), "Segoe UI", Tahoma, var(--tech);
+}
+.masthead[dir="rtl"] .wordmark-name {
+  font-family: var(--tech);
+}
+@media (max-width: 760px) {
+  .masthead {
+    flex-wrap: wrap;
+  }
+  .masthead-end {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .masthead-extra {
+    padding-inline-start: 0;
+    border: 0;
+  }
+}

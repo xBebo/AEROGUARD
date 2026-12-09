@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { planner, safeThreshold } from "@/lib/dashboard";
 import type { ModelKey } from "@/lib/fleet";
 import { loadFleetData, type FleetData } from "@/lib/load";
+import { SiteHeader } from "../SiteHeader";
 import { ErrorStrips, Parity, Scorecard } from "./Accuracy";
 import { EngineDetail } from "./EngineDetail";
 import { FleetReplay } from "./FleetReplay";
@@ -33,28 +33,10 @@ export function Dashboard() {
   }, []);
 
   return (
+    <>
+    <SiteHeader page="dashboard" lang={lang} setLang={setLang} />
     <div className="dash" dir={t.dir} lang={lang}>
-      <header className="dash-top">
-        <Link className="wordmark" href="/">
-          <span className="wordmark-name">AEROGUARD</span>
-          <span className="wordmark-sub">Remaining useful life · FD001</span>
-        </Link>
-        <nav aria-label="Pages">
-          <Link href="/">{t.navHome}</Link>
-          <Link href="/dashboard" aria-current="page">
-            {t.navDash}
-          </Link>
-          <Link href="/lab">{t.navLab}</Link>
-        </nav>
-        <div className="seg lang" role="group" aria-label="Language">
-          <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>
-            EN
-          </button>
-          <button type="button" aria-pressed={lang === "ar"} onClick={() => setLang("ar")}>
-            ع
-          </button>
-        </div>
-      </header>
+
       <div className="dash-title">
         <h1>{t.title}</h1>
         <p>{t.subtitle}</p>
@@ -74,6 +56,7 @@ export function Dashboard() {
         <p>{t.source}</p>
       </footer>
     </div>
+    </>
   );
 }
 

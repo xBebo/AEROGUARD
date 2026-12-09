@@ -2,7 +2,7 @@
 
 // 3D lab: procedural aircraft and engine plus a realistic engine model, all driven
 // by the real R exports (expanded model RUL → health colour of the HPC).
-import Link from "next/link";
+import { SiteHeader } from "./SiteHeader";
 import { useProgress } from "@react-three/drei";
 import { useEffect, useMemo, useState } from "react";
 import { DataError, MODELS, parseCycles, type Engine } from "@/lib/fleet";
@@ -187,19 +187,13 @@ export function Lab() {
   }, [health, lang]);
 
   return (
+    <>
+    <SiteHeader page="lab" lang={lang} setLang={setLang} />
     <div className="lab" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
       <header className="lab-head">
         <div>
-          <span className="wordmark-name">AEROGUARD</span>
           <h1>{t.title}</h1>
           <p className="lab-sub">{t.sub}</p>
-        </div>
-        <div className="lab-head-actions">
-          <div className="seg" role="group" aria-label="Language">
-            <button type="button" aria-pressed={lang === "en"} onClick={() => setLang("en")}>EN</button>
-            <button type="button" aria-pressed={lang === "ar"} onClick={() => setLang("ar")}>ع</button>
-          </div>
-          <Link className="lab-link" href="/">{lang === "ar" ? "الواجهة الحالية" : "Current explorer"}</Link>
         </div>
       </header>
 
@@ -377,5 +371,6 @@ export function Lab() {
         </aside>
       </div>
     </div>
+    </>
   );
 }

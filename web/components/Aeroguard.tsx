@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { loadFleetData as loadData, type FleetData } from "@/lib/load";
 import { Explorer } from "./Explorer";
 import { MethodDialog } from "./MethodDialog";
+import { SiteHeader } from "./SiteHeader";
 
 type Data = FleetData;
 type Status = { kind: "loading" } | { kind: "error"; message: string } | { kind: "ready"; data: Data };
@@ -26,19 +26,15 @@ export function Aeroguard() {
 
   return (
     <>
-      <header className="masthead">
-        <a className="wordmark" href="#main">
-          <span className="wordmark-name">AEROGUARD</span>
-          <span className="wordmark-sub">Remaining useful life · FD001</span>
-        </a>
-        <nav aria-label="Sections">
-          <a href="#main">Explorer</a>
-          <a href="#fleet">Fleet results</a>
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/lab">3D lab</Link>
-          <MethodDialog cvTerms={status.kind === "ready" ? (status.data.cv[0]?.expandedTerms ?? null) : null} />
-        </nav>
-      </header>
+      <SiteHeader
+        page="home"
+        extra={
+          <>
+            <a href="#fleet">Fleet results</a>
+            <MethodDialog cvTerms={status.kind === "ready" ? (status.data.cv[0]?.expandedTerms ?? null) : null} />
+          </>
+        }
+      />
       <main id="main">
         {status.kind === "ready" && <Explorer {...status.data} />}
         {status.kind === "loading" && (
