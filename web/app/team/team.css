@@ -134,10 +134,6 @@
   50% { transform: translateY(-0.8px); }
 }
 
-.team-note {
-  font-size: 0.8rem;
-  color: var(--faint);
-}
 @media (min-width: 1000px) {
   .team-grid:not(.team-grid-staff) {
     grid-template-columns: repeat(5, 1fr);

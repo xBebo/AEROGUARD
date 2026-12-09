@@ -41,8 +41,7 @@ const T = {
     lede: "The people behind the engine-life study: our course staff and the five of us who built it.",
     staff: "Course staff",
     team: "Project team",
-    roles: { doctor: "Course instructor", ta: "Teaching assistant", member: "Team member" },
-    note: "Portraits are hand-made pixel art, not photos.",
+    roles: { doctor: "Course instructor", ta: "Teaching assistant", member: "Team Member" },
   },
   ar: {
     eyebrow: "AEROGUARD · الانحدار الحديث",
@@ -50,8 +49,7 @@ const T = {
     lede: "الناس اللي ورا دراسة عمر المحركات: دكتورة ومعيد المادة، واحنا الخمسة اللي عملناه.",
     staff: "فريق التدريس",
     team: "فريق المشروع",
-    roles: { doctor: "دكتورة المادة", ta: "معيد المادة", member: "عضو الفريق" },
-    note: "الصور رسومات بيكسل آرت متعملة باليد، مش صور حقيقية.",
+    roles: { doctor: "دكتورة المادة", ta: "معيد المادة", member: "Team Member" },
   },
 };
 
@@ -92,7 +90,6 @@ export function Team() {
           <ul className="team-grid">{TEAM.map((p, i) => card(p, i + STAFF.length))}</ul>
         </section>
 
-        <p className="team-note">{t.note}</p>
       </main>
     </>
   );
