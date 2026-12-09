@@ -4,11 +4,12 @@ import { useState } from "react";
 import { BANDS, bandOf, countBands, recordAt, type Band } from "@/lib/dashboard";
 import { MODELS, type Engine, type ModelKey } from "@/lib/fleet";
 import { MODEL_VAR, fmt1 } from "./chart";
+import { EngineStatus } from "./EngineStatus";
 import type { Strings } from "./i18n";
 
 const BAND_ICON: Record<Band, string> = { good: "●", watch: "◆", plan: "▲", ground: "■" };
 
-export function FleetReplay({ t, engines, model, setModel, progress, setProgress, playing, setPlaying, selected, onSelect }: {
+export function FleetReplay({ t, engines, model, setModel, progress, setProgress, playing, setPlaying, selected, onSelect, onSimulate, onCharts }: {
   t: Strings;
   engines: Engine[];
   model: ModelKey;
@@ -19,12 +20,15 @@ export function FleetReplay({ t, engines, model, setModel, progress, setProgress
   setPlaying: (p: boolean) => void;
   selected: number;
   onSelect: (id: number) => void;
+  onSimulate: (id: number) => void;
+  onCharts: () => void;
 }) {
   const [hover, setHover] = useState<number | null>(null);
   const counts = countBands(engines, model, progress);
   const focus = engines.find((e) => e.id === (hover ?? selected));
   const rec = focus ? recordAt(focus, progress) : null;
   const atEnd = progress >= 1;
+  const selectedEngine = engines.find((e) => e.id === selected);
 
   return (
     <section className="card dash-replay" aria-labelledby="replay-h">
@@ -108,6 +112,10 @@ export function FleetReplay({ t, engines, model, setModel, progress, setProgress
           t.hoverHint
         )}
       </p>
+
+      {selectedEngine && (
+        <EngineStatus t={t} engine={selectedEngine} model={model} progress={progress} onSimulate={() => onSimulate(selectedEngine.id)} onCharts={onCharts} />
+      )}
     </section>
   );
 }

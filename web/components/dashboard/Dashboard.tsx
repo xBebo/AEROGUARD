@@ -92,6 +92,15 @@ function Board({ t, data }: { t: Strings; data: FleetData }) {
   };
 
   const engine = engines.find((e) => e.id === selected) ?? engines[0]!;
+  const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Fly one engine's whole life in the live view, from its first flight.
+  const simulate = (id: number) => {
+    setSelected(id);
+    start.current = { at: performance.now(), from: 0 };
+    setProgress(0);
+    setPlaying(true);
+    scrollTo("live-h");
+  };
   const testAll = test.filter((r) => r.scope === "all_test_endpoints");
   const score = (m: ModelKey) => testAll.find((r) => r.model === m)!;
   const findings = useMemo(() => {
@@ -145,6 +154,8 @@ function Board({ t, data }: { t: Strings; data: FleetData }) {
           setPlaying={play}
           selected={selected}
           onSelect={setSelected}
+          onSimulate={simulate}
+          onCharts={() => scrollTo("detail-h")}
         />
         <EngineDetail t={t} engine={engine} progress={progress} />
       </div>
