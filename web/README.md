@@ -36,3 +36,11 @@ npm run build
 ```
 
 If the CSVs are missing or malformed, the page shows an error with the failing file, line and column, plus a Retry button.
+
+## 3D lab (`/lab`) and model credits
+
+`/lab` shows the procedural aircraft and engine (built from three.js shapes in `components/three/`) and a realistic engine model. The HPC colour follows the expanded model's RUL from the R export.
+
+Downloaded model in `public/models/` (credited in the UI as well):
+
+- `turbofan.glb`: "turbofan-engine-cutaway" by alphatris, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), via [Sketchfab](https://sketchfab.com/3d-models/turbofan-engine-cutaway-1b33eba0d63644f6b915281dd5c56516). Download it as glTF Binary (.glb).
