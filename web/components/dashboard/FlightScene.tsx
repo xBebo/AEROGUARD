@@ -4,9 +4,10 @@
 // with its studied engine's ring in the R health colour, plus an exhaust smoke trail
 // that thickens as the estimate falls. The smoke is an illustrative cue, not data.
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Color, MeshBasicMaterial, Object3D, type InstancedMesh } from "three";
 import { Airliner } from "../three/aircraft/Airliner";
+import { Turbofan, type PartId } from "../three/Turbofan";
 import { Stage } from "../three/Stage";
 
 /** Studied (starboard) engine nozzle in aircraft coordinates. */
@@ -16,7 +17,29 @@ const SKY = new Color("#bcd3e6");
 const SMOKE_DARK = new Color("#2b2f33");
 const SMOKE_LIGHT = new Color("#8a9097");
 
-export default function FlightScene({ health, smoke, running, onEngineClick }: { health: number; smoke: number; running: boolean; onEngineClick?: () => void }) {
+export type FlightView = "aircraft" | "engine";
+
+export default function FlightScene({ view, health, smoke, running, onEngineClick, cutaway, exploded, lang }: {
+  view: FlightView;
+  health: number;
+  smoke: number;
+  running: boolean;
+  onEngineClick?: () => void;
+  cutaway: boolean;
+  exploded: boolean;
+  lang: "en" | "ar";
+}) {
+  const [hover, setHover] = useState<PartId | null>(null);
+  if (view === "engine") {
+    // The studied engine on its own, as in the lab: spinning, cut open, HPC in the R health colour.
+    return (
+      <Stage camera={[2.9, 1.0, 4.1]} shadowY={-1.45} frameloop={running ? "always" : "never"}>
+        <group rotation={[0, 0, -Math.PI / 2]}>
+          <Turbofan health={health} throttle={0.35 + 0.5 * health} cutaway={cutaway} exploded={exploded} highlight={hover} onHover={setHover} showLabels lang={lang} />
+        </group>
+      </Stage>
+    );
+  }
   return (
     <Stage sky camera={[-7.8, 1.5, 6.6]} fov={34} autoRotate={false} minDistance={5} maxDistance={16} frameloop={running ? "always" : "never"}>
       {/* lifted so the studied engine clears the narration bar */}

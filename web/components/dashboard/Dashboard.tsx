@@ -140,7 +140,6 @@ function Board({ t, data }: { t: Strings; data: FleetData }) {
         progress={progress}
         playing={playing}
         onPlay={() => play(!playing)}
-        onInspect={() => document.getElementById("detail-h")?.scrollIntoView({ behavior: "smooth", block: "center" })}
       />
 
       <div className="dash-row two">

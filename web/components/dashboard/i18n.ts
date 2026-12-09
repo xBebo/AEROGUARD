@@ -89,6 +89,12 @@ const en = {
   liveTitle: (id: number) => `Live flight · engine ${id}`,
   liveLede: "One flight is one cycle. Press play to fly this engine through its whole recorded life and watch its condition change, using the real sensor readings and R's estimate at every flight.",
   playLife: "Fly its life",
+  openEngine: "Open the engine",
+  openEngineHint: "Click the glowing engine on the aircraft to open it.",
+  backToAircraft: "← Back to the aircraft",
+  cutaway: "Cutaway",
+  exploded: "Exploded",
+  engineViewHint: "The HPC (compressor) takes R's health colour; the spool slows as the engine wears. Drag to turn it, hover a part for its name.",
   statusNow: "Condition now",
   officialNow: "Official RUL",
   officialNote: "The official RUL is only known after the fact; the models never see it.",
@@ -119,7 +125,7 @@ const en = {
     ["Gauges", "are the real recorded sensor values for this flight from NASA C-MAPSS, with their change since the engine's first 10 flights. Rising temperatures mean the compressor is wearing."],
     ["Smoke trail", "is a visual cue only: it appears once the estimate drops below 75 cycles and thickens as it falls. Real HPC wear does not always produce visible smoke."],
     ["Caution light", "turns on when the estimate falls below 30 cycles (plan) and becomes a master caution below 15 (ground)."],
-    ["Bottom bar", "shows how far through its recorded life the engine is. Click the engine in 3D to jump to its charts."],
+    ["Bottom bar", "shows how far through its recorded life the engine is. Click the engine in 3D to open it and watch it spin."],
   ] as [string, string][],
 };
 
@@ -214,6 +220,12 @@ const ar: Strings = {
   liveTitle: (id) => `رحلة حية · محرك ${id}`,
   liveLede: "كل رحلة = دورة واحدة. دوس تشغيل وطيّر المحرك ده في عمره المسجّل كله، وشوف حالته بتتغير بقراءات الحساسات الحقيقية وتقدير R في كل رحلة.",
   playLife: "طيّر عمره",
+  openEngine: "افتح المحرك",
+  openEngineHint: "اضغط على المحرك المضيء في الطيارة عشان تفتحه.",
+  backToAircraft: "→ ارجع للطيارة",
+  cutaway: "مقطع",
+  exploded: "مفكك",
+  engineViewHint: "الـ HPC (الضاغط) بياخد لون الحالة من R، وسرعة الدوران بتقل مع التآكل. اسحب عشان تلفّه، وقف على أي جزء تعرف اسمه.",
   statusNow: "حالته دلوقتي",
   officialNow: "العمر الرسمي",
   officialNote: "العمر الرسمي بيتعرف بعد ما الحدث يخلص بس؛ الموديلات عمرها ما بتشوفه.",
@@ -244,7 +256,7 @@ const ar: Strings = {
     ["العدادات", "دي قراءات الحساسات الحقيقية المسجّلة للرحلة دي من NASA C-MAPSS، ومعاها التغيير من أول 10 رحلات. ارتفاع الحرارة معناه إن الضاغط بيتآكل."],
     ["الدخان", "علامة بصرية بس: بيظهر لما التقدير ينزل تحت 75 دورة وبيتقل كل ما ينزل. تآكل الـ HPC الحقيقي مش دايماً بيطلّع دخان باين."],
     ["لمبة التحذير", "بتنوّر لما التقدير ينزل تحت 30 دورة (خطّط)، وبتبقى تحذير رئيسي تحت 15 (وقّف)."],
-    ["الشريط اللي تحت", "بيوضح المحرك وصل فين في عمره المسجّل. اضغط على المحرك في الـ 3D عشان تروح لرسوماته."],
+    ["الشريط اللي تحت", "بيوضح المحرك وصل فين في عمره المسجّل. اضغط على المحرك في الـ 3D عشان تفتحه وتشوفه بيلف."],
   ],
 };
 

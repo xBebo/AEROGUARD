@@ -6,21 +6,26 @@ import { bandOf, recordAt, type Band } from "@/lib/dashboard";
 import { SENSORS, type Engine, type ModelKey, type SensorKey } from "@/lib/fleet";
 import { fmt1, signed } from "./chart";
 import type { Strings } from "./i18n";
+import type { FlightView } from "./FlightScene";
+import { useSiteLanguage } from "@/lib/lang";
 
 const FlightScene = dynamic(() => import("./FlightScene"), { ssr: false, loading: () => <div className="flight-loading" /> });
 
 const BAND_ICON: Record<Band, string> = { good: "●", watch: "◆", plan: "▲", ground: "■" };
 const BASELINE_FLIGHTS = 10;
 
-export function LiveAircraft({ t, engine, model, progress, playing, onPlay, onInspect }: {
+export function LiveAircraft({ t, engine, model, progress, playing, onPlay }: {
   t: Strings;
   engine: Engine;
   model: ModelKey;
   progress: number;
   playing: boolean;
   onPlay: () => void;
-  onInspect: () => void;
 }) {
+  const [lang] = useSiteLanguage();
+  const [view, setView] = useState<FlightView>("aircraft");
+  const [cutaway, setCutaway] = useState(true);
+  const [exploded, setExploded] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const [guide, setGuide] = useState(false);
@@ -78,7 +83,16 @@ export function LiveAircraft({ t, engine, model, progress, playing, onPlay, onIn
       </header>
 
       <div className="live-stage" ref={box}>
-        <FlightScene health={health} smoke={smoke} running={visible} onEngineClick={onInspect} />
+        <FlightScene
+          view={view}
+          health={health}
+          smoke={smoke}
+          running={visible}
+          onEngineClick={() => setView("engine")}
+          cutaway={cutaway}
+          exploded={exploded}
+          lang={lang}
+        />
 
         <div className="hud hud-status">
           <span className={`hud-band band-${band}`}>
@@ -122,6 +136,30 @@ export function LiveAircraft({ t, engine, model, progress, playing, onPlay, onIn
         <div className="life-bar" aria-hidden="true">
           <span style={{ width: `${(rec.cycle / n) * 100}%` }} />
         </div>
+      </div>
+
+      <div className="live-toolbar">
+        {view === "aircraft" ? (
+          <>
+            <span className="live-hint">{t.openEngineHint}</span>
+            <button type="button" className="chip" onClick={() => setView("engine")}>
+              {t.openEngine}
+            </button>
+          </>
+        ) : (
+          <>
+            <button type="button" className="chip" onClick={() => setView("aircraft")}>
+              {t.backToAircraft}
+            </button>
+            <label className="toggle">
+              <input type="checkbox" checked={cutaway} onChange={(e) => setCutaway(e.target.checked)} /> {t.cutaway}
+            </label>
+            <label className="toggle">
+              <input type="checkbox" checked={exploded} onChange={(e) => setExploded(e.target.checked)} /> {t.exploded}
+            </label>
+            <span className="live-hint">{t.engineViewHint}</span>
+          </>
+        )}
       </div>
 
       {guide && (
