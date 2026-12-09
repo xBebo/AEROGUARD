@@ -1600,3 +1600,30 @@ main {
   font-family: var(--font-ar), "Segoe UI", Tahoma, sans-serif;
   font-size: 12.5px;
 }
+
+/* Home page in Arabic: mirror the few physical-direction rules. Charts and the
+   replay transport stay left-to-right so cycles still increase to the right. */
+[dir="rtl"] .scale-label small {
+  margin-left: 0;
+  margin-right: 0.6rem;
+}
+[dir="rtl"] .status-error {
+  border-left: 1px solid var(--rule-2);
+  border-right: 4px solid var(--accent);
+}
+[dir="rtl"] .method ul {
+  padding-left: 0;
+  padding-right: 1.2rem;
+}
+[dir="rtl"] .picker-row .btn-icon svg {
+  transform: scaleX(-1);
+}
+[dir="rtl"] .trace-plot,
+[dir="rtl"] .trace-x {
+  margin-left: 4.4rem;
+}
+@media (max-width: 640px) {
+  [dir="rtl"] .scale-label small {
+    margin-right: 0;
+  }
+}
