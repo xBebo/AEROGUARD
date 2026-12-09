@@ -29,9 +29,9 @@ const STAFF: Person[] = [
 const TEAM: Person[] = [
   { en: "Nourhan Khaled", ar: "نورهان خالد", role: "member", look: { kind: "hijab", skin: "#f0c39b", main: "#c96f7a", clothes: "#2f3b4c" } },
   { en: "Safa Nasr El-Din", ar: "صفا نصر الدين", role: "member", look: { kind: "hijab", skin: "#e2ad82", main: "#3f7f6e", clothes: "#e8dccb" } },
-  { en: "Baraa Allam", ar: "براء علام", role: "member", look: { kind: "hijab", skin: "#ecbb91", main: "#d39b3b", clothes: "#4a3d5c" } },
+  { en: "Baraa Allam", ar: "براء علام", role: "member", look: { kind: "short", skin: "#e0aa7c", main: "#3a2a1f", clothes: "#4a3d5c", beard: true } },
   { en: "Alaa Ahmed", ar: "آلاء أحمد", role: "member", look: { kind: "hijab", skin: "#d8a072", main: "#3e5f9a", clothes: "#c9cfd6", glasses: true } },
-  { en: "Eslam Wael", ar: "إسلام وائل", role: "member", look: { kind: "short", skin: "#dba878", main: "#1f1915", clothes: "#e76624", beard: true } },
+  { en: "Eslam Wael", ar: "إسلام وائل", role: "member", look: { kind: "short", skin: "#dba878", main: "#1f1915", clothes: "#e76624" } },
 ];
 
 const T = {
