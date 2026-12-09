@@ -11,9 +11,9 @@
   --faint: #7a756d;
   --accent: #f5a524; /* reserved for the active instrument and replay cursor */
   --accent-soft: rgb(245 165 36 / 0.13);
-  --m-age: #8db6dd;
-  --m-s3: #c6a8f0;
-  --m-exp: #6fd8a8;
+  --m-age: #338ced; /* model colours: validated CVD-safe set on the dark panel */
+  --m-s3: #e76624;
+  --m-exp: #00a888;
   --eng-line: #e6e0d5;
   --eng-mid: #9a948a;
   --eng-hair: #5f5b55;
