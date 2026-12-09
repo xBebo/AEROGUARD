@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteLanguage } from "@/lib/lang";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { planner, safeThreshold } from "@/lib/dashboard";
 import type { ModelKey } from "@/lib/fleet";
@@ -9,14 +10,14 @@ import { ErrorStrips, Parity, Scorecard } from "./Accuracy";
 import { EngineDetail } from "./EngineDetail";
 import { FleetReplay } from "./FleetReplay";
 import { LiveAircraft } from "./LiveAircraft";
-import { STRINGS, type Lang, type Strings } from "./i18n";
+import { STRINGS, type Strings } from "./i18n";
 import { Planner } from "./Planner";
 import { signed } from "./chart";
 
 const REPLAY_SECONDS = 14;
 
 export function Dashboard() {
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLang] = useSiteLanguage();
   const [data, setData] = useState<FleetData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const t = STRINGS[lang];

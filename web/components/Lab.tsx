@@ -2,6 +2,7 @@
 
 // 3D lab: procedural aircraft and engine plus a realistic engine model, all driven
 // by the real R exports (expanded model RUL → health colour of the HPC).
+import { useSiteLanguage } from "@/lib/lang";
 import { SiteHeader } from "./SiteHeader";
 import { useProgress } from "@react-three/drei";
 import { useEffect, useMemo, useState } from "react";
@@ -28,7 +29,6 @@ const AIRCRAFT: { key: AircraftKind; Component: (p: AircraftProps) => React.Reac
   { key: "fighter", Component: FighterJet, camera: [-8.4, 2.8, -7.4], matches: false },
   { key: "bomber", Component: StealthBomber, camera: [-8.6, 6.2, 9.6], matches: false },
 ];
-type Lang = "en" | "ar";
 
 const T = {
   en: {
@@ -126,7 +126,7 @@ const T = {
 } as const;
 
 export function Lab() {
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLang] = useSiteLanguage();
   const t = T[lang];
   const [engines, setEngines] = useState<Engine[] | null>(null);
   const [error, setError] = useState<string | null>(null);
