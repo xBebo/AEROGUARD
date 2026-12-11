@@ -870,3 +870,7 @@
 .toggle input {
   accent-color: var(--accent);
 }
+
+@media (max-width: 800px) {
+  .live-stage .hud-status, .live-stage .caution { position: relative; inset: auto; margin: 8px; max-width: none; }
+}

@@ -63,7 +63,7 @@ const T = {
     pause: "Pause",
     rul: "Estimated RUL (R)",
     actual: "Official RUL at last cycle",
-    health: "HPC health",
+    health: "Predicted RUL band",
     cycles: "cycles",
     view: "View",
     cutaway: "Cutaway",
@@ -109,7 +109,7 @@ const T = {
     pause: "إيقاف",
     rul: "العمر المتبقي المتوقع (R)",
     actual: "العمر الحقيقي عند آخر دورة",
-    health: "حالة الـ HPC",
+    health: "نطاق العمر المتوقع",
     cycles: "دورة",
     view: "العرض",
     cutaway: "مقطع",
@@ -181,9 +181,9 @@ export function Lab() {
   }, [playing, last, pace]);
 
   const healthLabel = useMemo(() => {
-    if (health > 0.6) return lang === "ar" ? "سليم" : "Healthy";
+    if (health > 0.6) return lang === "ar" ? "عمر متوقع أعلى" : "Higher predicted RUL";
     if (health > 0.3) return lang === "ar" ? "تحت المراقبة" : "Monitor";
-    return lang === "ar" ? "صيانة قريبة" : "Plan maintenance";
+    return lang === "ar" ? "عمر متوقع منخفض" : "Low predicted RUL";
   }, [health, lang]);
 
   return (
