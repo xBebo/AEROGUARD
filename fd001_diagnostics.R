@@ -1,4 +1,5 @@
 # FD001 | Diagnose the expanded model using training engines only.
+# Load held-out training-engine CV results and fit the expanded model on all training records.
 invisible(capture.output(source("fd001_cross_validation.R")))
 
 model <- fit_expanded(train)
@@ -6,6 +7,7 @@ cat("Training model:", deparse(formula(model)), "\n")
 print(round(coef(model), 3))
 
 # VIF measures how well the other predictors explain each predictor.
+# Compute each predictor's VIF from an auxiliary regression on the other predictors.
 predictors <- model.frame(model)[-1]
 vif <- vapply(names(predictors), function(term) {
   others <- setdiff(names(predictors), term)
@@ -15,6 +17,7 @@ vif <- vapply(names(predictors), function(term) {
 cat("\nVariance inflation factors\n")
 print(round(vif, 2))
 
+# Group held-out CV errors by actual RUL to check how performance changes near failure.
 held_out <- merge(predictions, checkpoints[c("engine_id", "rul")], by = "engine_id")
 held_out$predicted_rul <- held_out$rul + held_out$expanded_error
 held_out$rul_group <- cut(held_out$rul, breaks = c(0, 50, 100, Inf),
@@ -27,6 +30,7 @@ print(round(by_rul, 2))
 cat("Negative held-out predictions:", sum(held_out$predicted_rul < 0), "\n")
 
 # Measure adjacent-cycle residual correlation separately for each engine.
+# Measure adjacent-cycle residual correlation within each engine, then report the median.
 training_residuals <- data.frame(engine_id = train$engine_id, cycle = train$cycle,
                                  error = unname(residuals(model)))
 lag_one <- vapply(split(training_residuals, training_residuals$engine_id),
@@ -37,6 +41,7 @@ lag_one <- vapply(split(training_residuals, training_residuals$engine_id),
 cat("Median within-engine lag-1 residual correlation:",
     round(median(lag_one), 3), "\n")
 
+# Plot held-out errors against predictions. The zero line helps show the direction of errors.
 plot(held_out$predicted_rul, held_out$expanded_error, pch = 19,
      xlab = "Predicted RUL (cycles)", ylab = "Prediction error (cycles)",
      main = "Held-out engines")
